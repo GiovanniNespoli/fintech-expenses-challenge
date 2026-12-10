@@ -75,7 +75,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Criar usuário: e-mail duplicado",
-      "description": "Rode depois do 'Criar usuário'. Esperado: 409 CONFLICT (o e-mail é normalizado).",
+      "description": "Rode depois do 'Criar usuário'. O e-mail é normalizado no DTO (trim + minúsculas) antes da validação, então chega igual ao já cadastrado. Esperado: 409 CONFLICT.",
       "method": "POST",
       "url": "{{ _.base_url }}/users",
       "body": {

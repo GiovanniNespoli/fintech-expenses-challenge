@@ -65,18 +65,6 @@ describe('UsersService', () => {
       });
     });
 
-    it('normalizes the email before saving', async () => {
-      user.create.mockResolvedValue(makeUser());
-
-      await service.create({
-        name: 'Ana',
-        email: '  Ana@Example.COM ',
-        password: 'senha-segura-1',
-      });
-
-      expect(user.create.mock.calls[0]![0].data.email).toBe('ana@example.com');
-    });
-
     it('turns a unique violation into 409 Conflict', async () => {
       user.create.mockRejectedValue(prismaError('P2002'));
 
@@ -101,10 +89,10 @@ describe('UsersService', () => {
   });
 
   describe('update', () => {
-    it('only sends the provided fields and normalizes the email', async () => {
+    it('only sends the provided fields', async () => {
       user.update.mockResolvedValue(makeUser());
 
-      await service.update('id-1', { email: ' Bia@Example.com ' });
+      await service.update('id-1', { email: 'bia@example.com' });
 
       expect(user.update.mock.calls[0]![0].data).toEqual({
         email: 'bia@example.com',

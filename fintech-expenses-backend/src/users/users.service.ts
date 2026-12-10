@@ -43,7 +43,7 @@ export class UsersService {
       const user = await this.prisma.user.create({
         data: {
           name: dto.name,
-          email: dto.email.trim().toLowerCase(),
+          email: dto.email,
           passwordHash,
         },
       });
@@ -68,7 +68,7 @@ export class UsersService {
   async update(id: string, dto: UpdateUserDto): Promise<UserResponseDto> {
     const data: Prisma.UserUpdateInput = {};
     if (dto.name !== undefined) data.name = dto.name;
-    if (dto.email !== undefined) data.email = dto.email.trim().toLowerCase();
+    if (dto.email !== undefined) data.email = dto.email;
     try {
       const user = await this.prisma.user.update({ where: { id }, data });
       return this.toResponse(user);
