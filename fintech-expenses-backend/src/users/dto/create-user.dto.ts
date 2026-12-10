@@ -13,7 +13,6 @@ export class CreateUserDto {
   @MaxLength(120)
   name!: string;
 
-  // Normaliza antes da validação: o @IsEmail não aceita espaços nas pontas.
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
