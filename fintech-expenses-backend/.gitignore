@@ -60,3 +60,12 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Documento pessoal de decisões
 doc-decisoes.md
+
+# Prisma Client gerado (regerado com `prisma generate`)
+/src/generated/prisma
+
+# Skills de agentes instaladas localmente (ferramentas pessoais, fora do desafio)
+/.agents/
+/.windsurf/
+/.claude/skills/prisma-*
+skills-lock.json
