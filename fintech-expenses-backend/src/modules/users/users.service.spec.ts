@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { Prisma, type User } from '../generated/prisma/client.js';
-import type { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma, type User } from '../../generated/prisma/client.js';
+import type { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersService } from './users.service.js';
 
 const NOW = new Date('2026-12-10T12:00:00.000Z');
