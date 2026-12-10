@@ -19,17 +19,232 @@
       "name": "Base Environment",
       "data": {
         "base_url": "http://localhost:3000",
-        "user_id": ""
+        "user_id": "",
+        "access_token": ""
       },
       "dataPropertyOrder": {
         "&": [
           "base_url",
+          "access_token",
           "user_id"
         ]
       },
       "color": null,
       "isPrivate": false,
       "metaSortKey": 1
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Auth",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -2000
+    },
+    {
+      "_id": "req_auth_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login (admin)",
+      "description": "Esperado: 200 com `accessToken` e `user`. Copie o `accessToken` para a variável `access_token` do ambiente e o `user.id` para `user_id`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"admin123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1999,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_wrong",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: senha errada",
+      "description": "Esperado: 401 `Invalid credentials`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"senha-errada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1998,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_unknown",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: e-mail inexistente",
+      "description": "Esperado: o mesmo 401 `Invalid credentials` da senha errada (não revela se o e-mail existe).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"ninguem@example.com\",\n  \"password\": \"senha-errada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1997,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_extra",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: campo extra",
+      "description": "Esperado: 400 `property role should not exist`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1996,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar",
+      "description": "Esperado: 201 com `accessToken` e `user` (e-mail normalizado: trim + minúsculas). Já devolve o token: não precisa fazer login depois.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Bia\",\n  \"email\": \" Bia@Example.com \",\n  \"password\": \"senha-segura-1\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1995,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register_dup",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar: e-mail duplicado",
+      "description": "Esperado: 409 `Email already in use`. Rode depois do \"Cadastrar\".",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Outra Bia\",\n  \"email\": \"bia@example.com\",\n  \"password\": \"senha-segura-1\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1994,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register_invalid",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar: corpo inválido",
+      "description": "Esperado: 400 com a lista de erros de validação.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"\",\n  \"email\": \"nao-e-email\",\n  \"password\": \"123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1993,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
     },
     {
       "_id": "fld_users",
@@ -46,7 +261,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Criar usuário",
-      "description": "201, sem passwordHash. Copie o `id` da resposta para a variável `user_id` do ambiente.",
+      "description": "201, sem passwordHash. Copie o `id` da resposta para a variável `user_id` do ambiente. Será removido na etapa 6: o cadastro passa a ser o `POST /auth/register`.",
       "method": "POST",
       "url": "{{ _.base_url }}/users",
       "body": {
@@ -60,7 +275,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -999,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -89,7 +307,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -998,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -118,7 +339,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -997,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -147,7 +371,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -996,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -176,7 +403,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -995,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -197,7 +427,10 @@
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -994,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -218,7 +451,10 @@
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -993,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -239,7 +475,10 @@
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -992,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -268,7 +507,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -991,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -297,7 +539,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -990,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -326,7 +571,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -989,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -355,7 +603,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -988,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -384,7 +635,10 @@
         }
       ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -987,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -405,7 +659,10 @@
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -986,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -426,7 +683,10 @@
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
       "metaSortKey": -985,
       "isPrivate": false,
       "settingStoreCookies": true,
