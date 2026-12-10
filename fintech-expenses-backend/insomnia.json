@@ -399,7 +399,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Remover usuário",
-      "description": "Remove o usuário e, em cascata, as categorias e transações dele.",
+      "description": "Esperado: 204, sem corpo. Remove o usuário e, em cascata, as categorias e transações dele.",
       "method": "DELETE",
       "url": "{{ _.base_url }}/users/{{ _.user_id }}",
       "body": {},
