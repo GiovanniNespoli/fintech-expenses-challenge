@@ -25,6 +25,12 @@ describe('validate env', () => {
     );
   });
 
+  it('rejects JWT_EXPIRES_IN without a time unit', () => {
+    expect(() => validate({ ...validEnv, JWT_EXPIRES_IN: '3600' })).toThrow(
+      /JWT_EXPIRES_IN/,
+    );
+  });
+
   it('rejects a missing DATABASE_URL', () => {
     const { DATABASE_URL: _, ...env } = validEnv;
     expect(() => validate(env)).toThrow(/DATABASE_URL/);

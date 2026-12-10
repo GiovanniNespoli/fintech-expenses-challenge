@@ -19,7 +19,7 @@ export class EnvironmentVariables {
   JWT_SECRET!: string;
 
   @IsString()
-  @Matches(/^\d+[smhdwy]?$/)
+  @Matches(/^\d+[smhdwy]$/)
   JWT_EXPIRES_IN!: string;
 
   @IsOptional()
