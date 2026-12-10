@@ -1,5 +1,57 @@
 # AGENTS.md
 
+## Desafio técnico: práticas obrigatórias deste projeto
+
+Este backend é a API de um desafio técnico (MVP de controle de movimentações financeiras por categoria, NestJS + React, prazo de 3 dias). As regras abaixo vêm do enunciado e valem para todo código novo. Onde estiver marcado **(decisão)**, o enunciado não define a regra: siga o que está aqui e registre a escolha no README.
+
+### Stack exigida
+- NestJS com TypeScript em modo `strict`. Não use `any`; tipe DTOs, retornos de service e respostas.
+- Módulos: `AuthModule`, `UsersModule`, `CategoriesModule`, `TransactionsModule`. O dashboard fica em `TransactionsModule` ou num `DashboardModule` pequeno; documente a escolha.
+- Validação com DTOs usando `class-validator` e `class-transformer`, via `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`). Não troque por Zod/Standard Schema: o enunciado pede class-validator.
+- Autenticação com JWT (`@nestjs/jwt`) e Guards. Rotas protegidas por padrão; use um decorator `@CurrentUser()` em vez de passar `req` adiante.
+- PostgreSQL com TypeORM ou Prisma, **sempre com migrations** versionadas. Nunca use `synchronize`/`db push` como substituto.
+- Configuração via `@nestjs/config`, validando as variáveis de ambiente na inicialização. Toda variável nova entra no `.env.example`.
+- Projeto ESM: imports relativos terminam em `.js`; testes em Vitest (`vi.fn()`).
+
+### Regras de negócio
+- Usuário: nome, e-mail (único) e senha armazenada com hash (bcrypt ou argon2). Nunca retorne a senha.
+- Categoria: nome e descrição opcional, pertence ao usuário autenticado. CRUD completo.
+- Transação: descrição, valor, categoria, data e tipo (`INCOME`/`EXPENSE`). CRUD apenas das próprias.
+- **Isolamento por usuário em toda query**: categorias, transações e dashboard sempre filtram por `userId` do token. Acesso a recurso de outro usuário retorna **404** (decisão), de forma consistente.
+- Ao criar/editar transação, valide que a categoria pertence ao usuário (decisão).
+- Valor sempre positivo, o sinal vem do tipo; dinheiro em `numeric(12,2)`/Decimal, nunca `float` (decisão).
+- Excluir categoria com transações: bloquear com erro claro (409) (decisão).
+- Listagem de transações paginada (`?page=1&limit=10`) com filtros por tipo, categoria e período (`startDate`/`endDate`). Resposta com `meta: { page, limit, total, totalPages }`.
+- Dashboard **calculado na API**, com agregação no banco (`SUM`/`GROUP BY`), não em memória: saldo atual (entradas − saídas, todas as transações), total de entradas e de saídas no período, top 3 categorias por volume de saídas no período. Sem período informado, use o mês corrente (decisão).
+- Índices em `(userId, date)` e `(userId, categoryId)`.
+
+### API design
+- REST consistente, recursos no plural, `PATCH` para edição parcial.
+- Status corretos: 201 na criação, 204 na exclusão, 400 validação, 401 sem/token inválido, 404 não encontrado, 409 conflito (e-mail duplicado, categoria em uso).
+- Respostas padronizadas: sucesso em `{ data, meta? }` (interceptor) e erros em formato único `{ statusCode, message, error, path, timestamp }` (ExceptionFilter global).
+- DTOs descrevem com precisão o que a API **aceita e retorna**; não exponha entidades/models do ORM diretamente.
+- Swagger (`@nestjs/swagger`) é bem-vindo para quem avalia.
+
+### Testes
+- Mínimo de 5 testes **significativos** (não busque 100% de cobertura). Priorize:
+  1. Auth: senha errada → 401; e-mail duplicado → 409.
+  2. Isolamento: usuário A não lê/edita/exclui dados do usuário B.
+  3. Filtros e paginação retornam o recorte e o `meta` corretos.
+  4. Dashboard: saldo, totais do período e top 3 corretos.
+  5. Validação: valor negativo, tipo inválido ou categoria de outro usuário → 400/404.
+- e2e com Supertest contra um Postgres de teste.
+
+### Evitar over-engineering
+- Nada de microsserviços, CQRS, Event Sourcing, DDD, filas ou camadas de repositório genéricas sem necessidade. Um módulo Nest bem organizado (controller, service, dto) é o padrão esperado.
+- Decorators só onde fazem sentido.
+
+### Entrega e documentação
+- Deploy público (Render, Railway ou Fly.io) com Postgres gerenciado e migrations rodando no deploy.
+- Seed com um usuário de teste; as credenciais vão no README.
+- README deve conter: decisões técnicas (incluindo as marcadas como decisão acima), pré-requisitos, `.env`, como rodar migrations, como subir backend e frontend, link do deploy e credenciais do seed.
+- `docker-compose` com Postgres para desenvolvimento é um plus barato.
+- Commits descritivos e em progressão lógica (Conventional Commits), uma feature por branch.
+
 ## NestJS
 
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
