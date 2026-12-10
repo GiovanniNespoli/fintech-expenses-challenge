@@ -4,9 +4,14 @@ import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/errors/http-exception.filter.js';
 import { validate } from './config/env.validation.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate }), UsersModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate }),
+    UsersModule,
+    AuthModule,
+  ],
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
 export class AppModule {}
