@@ -7,10 +7,14 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { STATUS_CODES } from 'node:http';
 import { ErrorCode } from './error-codes.js';
 
 export interface ErrorResponseBody {
   statusCode: number;
+  /** Nome padrão do status HTTP, ex.: "Not Found". */
+  error: string;
+  /** Código estável que o frontend usa para decidir a reação. */
   code: string;
   message: string;
   details: unknown;
@@ -27,7 +31,8 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.TOO_MANY_REQUESTS,
 };
 
-type ErrorBody = Omit<ErrorResponseBody, 'path' | 'timestamp'>;
+// O que varia por tipo de erro; error, path e timestamp são preenchidos no catch.
+type ErrorBody = Omit<ErrorResponseBody, 'error' | 'path' | 'timestamp'>;
 
 const VALIDATION_ERROR_MESSAGE = 'Validation failed';
 
@@ -95,12 +100,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     const payload: ErrorResponseBody = {
-      ...body,
+      statusCode: body.statusCode,
+      error: STATUS_CODES[body.statusCode] ?? 'Error',
+      code: body.code,
+      message: body.message,
+      details: body.details,
       path: request.originalUrl,
       timestamp: new Date().toISOString(),
     };
 
     response.status(payload.statusCode).json(payload);
   }
-  
 }

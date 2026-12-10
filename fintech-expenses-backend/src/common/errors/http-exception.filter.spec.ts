@@ -68,6 +68,7 @@ describe('HttpExceptionFilter', () => {
     expect(status).toBe(404);
     expect(body).toEqual({
       statusCode: 404,
+      error: 'Not Found',
       code: 'CATEGORY_NOT_FOUND',
       message: 'Category 7 not found',
       details: null,
@@ -125,6 +126,22 @@ describe('HttpExceptionFilter', () => {
     expect(body.message).toBe("I'm a teapot");
   });
 
+  it('fills error with the standard name of the status, even without a Nest exception class', () => {
+    expect(run(new UnprocessableEntityException()).body.error).toBe(
+      'Unprocessable Entity',
+    );
+    expect(run(new HttpException('custom', 418)).body.error).toBe(
+      "I'm a Teapot",
+    );
+  });
+
+  it('falls back to "Error" for a status without a standard name', () => {
+    const { body, status } = run(new HttpException('custom', 599));
+
+    expect(status).toBe(599);
+    expect(body.error).toBe('Error');
+  });
+
   it('falls back to BAD_REQUEST for an unmapped 4xx', () => {
     const { body, status } = run(new PayloadTooLargeException());
 
@@ -147,6 +164,7 @@ describe('HttpExceptionFilter', () => {
     expect(status).toBe(500);
     expect(body).toEqual({
       statusCode: 500,
+      error: 'Internal Server Error',
       code: ErrorCode.INTERNAL_ERROR,
       message: 'Internal server error',
       details: null,
