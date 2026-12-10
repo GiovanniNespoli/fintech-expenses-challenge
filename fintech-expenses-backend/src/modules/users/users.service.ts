@@ -16,7 +16,7 @@ const BCRYPT_ROUNDS = 10;
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private toResponse(user: User): UserResponseDto {
+  toResponse(user: User): UserResponseDto {
     return {
       id: user.id,
       name: user.name,
