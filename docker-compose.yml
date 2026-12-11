@@ -26,6 +26,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-before-deploying-0123456789}
       JWT_EXPIRES_IN: 1d
       PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     ports:
       - "${API_PORT:-3000}:3000"
     restart: unless-stopped
