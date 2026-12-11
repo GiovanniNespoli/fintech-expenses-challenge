@@ -34,6 +34,11 @@
   --color-income-subtle: var(--income-subtle);
   --color-expense: var(--expense);
   --color-expense-subtle: var(--expense-subtle);
+  --color-income-soft: var(--income-soft);
+  --color-expense-soft: var(--expense-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
   --color-info: var(--info);
@@ -78,6 +83,11 @@
   --income-subtle: #eefbef;
   --expense: #e11d48;
   --expense-subtle: #fff4f4;
+  --income-soft: #96dfa3;
+  --expense-soft: #fdafb1;
+  --chart-1: #fc351e;
+  --chart-2: #5169ba;
+  --chart-3: #d97706;
   --warning: #a65a06;
   --warning-subtle: #fff5ed;
   --info: #2a56af;
@@ -93,7 +103,7 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply font-sans motion-safe:scroll-smooth;
   }
   button:not(:disabled) {
     cursor: pointer;
@@ -160,6 +170,31 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise-from, 1rem);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
 @utility wipe {
   --wipe-hidden: inset(0 0 100% 0);
 
@@ -201,6 +236,47 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0ms;
+  }
+}
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 700ms var(--ease-smooth) calc(var(--step, 0) * 80ms)
+      backwards;
+  }
+}
+
+@utility rise-row {
+  --rise-from: 0.375rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 420ms var(--ease-smooth) calc(var(--step, 0) * 30ms)
+      backwards;
+  }
+}
+
+@utility grow-y {
+  transform-origin: bottom;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grow-y 800ms var(--ease-smooth) calc(var(--step, 0) * 60ms)
+      backwards;
+  }
+}
+
+@utility grow-x {
+  transform-origin: left;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grow-x 800ms var(--ease-smooth) calc(var(--step, 0) * 60ms)
+      backwards;
+  }
+}
+
+@utility draw {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw 1100ms var(--ease-wipe) calc(var(--step, 0) * 60ms)
+      backwards;
   }
 }
 
