@@ -2,7 +2,6 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-/* Não há modo escuro. Sem isto, um `dark:` trazido por `shadcn add` seguiria o tema do sistema. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -40,13 +39,11 @@
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
 
-  /* 2px em controles, 4px no que flutua; cards e tabelas não têm raio. */
   --radius-sm: 2px;
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
 
-  /* Só o que sobrepõe a página tem sombra. */
   --shadow-popover: 0 4px 8px 0 #131e5314, 0 1px 2px 0 #131e530f;
   --shadow-modal: 0 16px 32px -8px #131e532e, 0 2px 4px 0 #131e530f;
 }
@@ -95,13 +92,11 @@
   html {
     @apply font-sans;
   }
-  /* O Tailwind 4 deixa o cursor padrão nos botões. */
   button:not(:disabled) {
     cursor: pointer;
   }
 }
 
-/* Foco de todo controle: anel de 2px afastado 2px. */
 @utility focus-ring {
   &:focus-visible {
     outline: 2px solid var(--ring);
@@ -109,7 +104,6 @@
   }
 }
 
-/* Rótulo pequeno em caixa alta: cabeçalho de tabela, sobretítulo. */
 @utility eyebrow {
   font-size: 11px;
   font-weight: 500;

@@ -20,7 +20,6 @@ interface FormPanelProps {
   submitLabel: string;
   isSaving?: boolean;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
-  /** Só na edição: mostra o botão Excluir. */
   onDelete?: () => void;
   children: ReactNode;
 }
@@ -38,7 +37,6 @@ export function FormPanel({
   children,
 }: FormPanelProps) {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    // Um painel aberto a partir de outro não pode enviar o formulário de trás.
     event.stopPropagation();
     onSubmit(event);
   }

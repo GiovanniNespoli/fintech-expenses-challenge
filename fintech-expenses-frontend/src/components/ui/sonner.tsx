@@ -4,7 +4,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
-      // No rodapé, o aviso cobriria o botão Salvar do painel lateral.
       position="top-center"
       style={{ '--width': '360px' } as React.CSSProperties}
       toastOptions={{

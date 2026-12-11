@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/popover';
 
 interface DatePickerProps extends FieldProps {
-  /** `YYYY-MM-DD`, como na API, ou vazio. */
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -23,7 +22,6 @@ interface DatePickerProps extends FieldProps {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** Ao abrir, foca o dia marcado (ou hoje), e não a seta de mês. */
 function focusDay(event: Event) {
   if (!(event.currentTarget instanceof HTMLElement)) return;
 
@@ -36,7 +34,6 @@ function focusDay(event: Event) {
   day.focus();
 }
 
-/** No React Hook Form, use com `Controller` e espalhe o `field`. */
 export function DatePicker({
   label,
   hideLabel,
@@ -53,7 +50,6 @@ export function DatePicker({
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
 
-  // `parseISO` lê a data no fuso local; `new Date(value)` mostraria o dia anterior.
   const selected = value ? parseISO(value) : undefined;
   const formatted = selected && format(selected, 'dd/MM/yyyy');
 

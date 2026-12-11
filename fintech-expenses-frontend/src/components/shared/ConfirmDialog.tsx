@@ -17,7 +17,6 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   isPending?: boolean;
-  /** Não fecha sozinho: feche quando a ação terminar. */
   onConfirm: () => void;
 }
 
