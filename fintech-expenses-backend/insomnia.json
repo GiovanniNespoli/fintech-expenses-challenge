@@ -1,0 +1,511 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-10T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v11.0.0",
+  "resources": [
+    {
+      "_id": "wrk_fintech_expenses",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Fintech Expenses",
+      "description": "API do desafio técnico",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_fintech_base",
+      "_type": "environment",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3000",
+        "access_token": ""
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "access_token"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Auth",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -2000
+    },
+    {
+      "_id": "req_auth_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login (admin)",
+      "description": "Esperado: 200 com `accessToken` e `user`. Copie o `accessToken` para a variável `access_token` do ambiente: as rotas de Users usam ela.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"admin123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1999,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_wrong",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: senha errada",
+      "description": "Esperado: 401 `Invalid credentials`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"senha-errada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1998,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_unknown",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: e-mail inexistente",
+      "description": "Esperado: o mesmo 401 `Invalid credentials` da senha errada (não revela se o e-mail existe).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"ninguem@example.com\",\n  \"password\": \"senha-errada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1997,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_login_extra",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login: campo extra",
+      "description": "Esperado: 400 `property role should not exist`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1996,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar",
+      "description": "Esperado: 201 com `accessToken` e `user` (e-mail normalizado: trim + minúsculas). Já devolve o token: não precisa fazer login depois.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Bia\",\n  \"email\": \" Bia@Example.com \",\n  \"password\": \"senha-segura-1\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1995,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register_dup",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar: e-mail duplicado",
+      "description": "Esperado: 409 `Email already in use`. Rode depois do \"Cadastrar\".",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Outra Bia\",\n  \"email\": \"bia@example.com\",\n  \"password\": \"senha-segura-1\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1994,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_auth_register_invalid",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cadastrar: corpo inválido",
+      "description": "Esperado: 400 com a lista de erros de validação.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"\",\n  \"email\": \"nao-e-email\",\n  \"password\": \"123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -1993,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Users",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1000
+    },
+    {
+      "_id": "req_get",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Meus dados",
+      "description": "Esperado: 200 com os dados do usuário do token, sem passwordHash.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -994,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_me_no_token",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Meus dados: sem token",
+      "description": "Esperado: 401 `Missing token`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -993.9,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_me_bad_token",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Meus dados: token inválido",
+      "description": "Esperado: 401 `Invalid token`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "token-invalido"
+      },
+      "metaSortKey": -993.8,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_patch",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar meu nome",
+      "description": "Esperado: 200, com o updatedAt novo.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Administrador\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -991,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_patch_email",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar meu e-mail (normalização)",
+      "description": "Esperado: 200 com o e-mail salvo como `admin@gmail.com` (trim + minúsculas). Usa o mesmo e-mail para não quebrar o login do admin.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \" ADMIN@Gmail.com \"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -990,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_patch_email_dup",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar: e-mail de outro usuário",
+      "description": "Esperado: 409 `Email already in use`. Rode o \"Cadastrar\" da pasta Auth antes, para a Bia existir.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"bia@example.com\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -989.9,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_patch_null",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar: nome null",
+      "description": "Esperado: 400 (skipNullProperties: false).",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": null\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -989,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_patch_password",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar: tentar trocar a senha",
+      "description": "Esperado: 400, a troca de senha está fora do escopo por enquanto.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"password\": \"nova-senha-123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -988,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_delete",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Excluir minha conta",
+      "description": "Esperado: 204, sem corpo. Exclui o usuário DO TOKEN e, em cascata, as categorias e transações dele. Depois disso, o mesmo token dá 401. Use o token da Bia (resposta do \"Cadastrar\"), não o do admin.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -986,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    }
+  ]
+}
