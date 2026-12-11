@@ -4,6 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { translatePrismaError } from '../../common/errors/prisma-error.js';
+import { ListQueryDto } from '../../common/pagination/list-query.dto.js';
+import { Paginated } from '../../common/pagination/paginated.js';
+import { containsText } from '../../common/pagination/search-filter.js';
 import type { Category, Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CategoryResponseDto } from './dto/category-response.dto.js';
@@ -44,12 +47,28 @@ export class CategoriesService {
     }
   }
 
-  async findAll(userId: string): Promise<CategoryResponseDto[]> {
-    const categories = await this.prisma.category.findMany({
-      where: { userId },
-      orderBy: { name: 'asc' },
-    });
-    return categories.map((category) => this.toResponse(category));
+  async findAll(
+    userId: string,
+    query: ListQueryDto,
+  ): Promise<Paginated<CategoryResponseDto>> {
+    const { page, limit, search } = query;
+    const where: Prisma.CategoryWhereInput = { userId };
+    if (search) where.name = containsText(search);
+
+    const [items, total] = await Promise.all([
+      this.prisma.category.findMany({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.category.count({ where }),
+    ]);
+
+    return new Paginated(
+      items.map((category) => this.toResponse(category)),
+      { page, limit, total, totalPages: Math.ceil(total / limit) },
+    );
   }
 
   async findOne(userId: string, id: string): Promise<CategoryResponseDto> {

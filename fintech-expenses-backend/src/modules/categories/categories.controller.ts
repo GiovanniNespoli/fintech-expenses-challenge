@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -17,9 +18,12 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { ListQueryDto } from '../../common/pagination/list-query.dto.js';
+import type { Paginated } from '../../common/pagination/paginated.js';
 import {
   ApiDataResponse,
   ApiErrorResponses,
+  ApiPaginatedResponse,
 } from '../../common/swagger/api-responses.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { UserResponseDto } from '../users/dto/user-response.dto.js';
@@ -46,13 +50,18 @@ export class CategoriesController {
     return this.categoriesService.create(user.id, dto);
   }
 
-  @ApiOperation({ summary: 'Lista as categorias do usuário' })
-  @ApiDataResponse(CategoryResponseDto, { isArray: true })
+  @ApiOperation({
+    summary: 'Lista as categorias com paginação e busca',
+    description: 'Ordenadas por nome. A busca é por trecho do nome.',
+  })
+  @ApiPaginatedResponse(CategoryResponseDto)
+  @ApiErrorResponses(400)
   @Get()
   findAll(
     @CurrentUser() user: UserResponseDto,
-  ): Promise<CategoryResponseDto[]> {
-    return this.categoriesService.findAll(user.id);
+    @Query() query: ListQueryDto,
+  ): Promise<Paginated<CategoryResponseDto>> {
+    return this.categoriesService.findAll(user.id, query);
   }
 
   @ApiOperation({ summary: 'Busca uma categoria' })
