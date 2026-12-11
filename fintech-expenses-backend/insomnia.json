@@ -19,13 +19,11 @@
       "name": "Base Environment",
       "data": {
         "base_url": "http://localhost:3000",
-        "access_token": ""
+        "access_token": "",
+        "category_id": ""
       },
       "dataPropertyOrder": {
-        "&": [
-          "base_url",
-          "access_token"
-        ]
+        "&": ["base_url", "access_token", "category_id"]
       },
       "color": null,
       "isPrivate": false,
@@ -499,6 +497,352 @@
         "token": "{{ _.access_token }}"
       },
       "metaSortKey": -986,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_categories",
+      "_type": "request_group",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Categories",
+      "description": "Rode o \"Criar\" e copie o `data.id` para a variável `category_id` do ambiente. As demais rotas com id usam ela. Exige o `access_token` (login).",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_cat_create",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Criar",
+      "description": "Esperado: 201 com `{ data }` (id, name, description). Copie `data.id` para `category_id`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categories",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Mercado\",\n  \"description\": \"Compras do mês\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -979,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_create_dup",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Criar: nome duplicado",
+      "description": "Esperado: 409 `Category name already in use`. Rode depois do \"Criar\".",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categories",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Mercado\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -978,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_create_invalid",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Criar: corpo inválido",
+      "description": "Esperado: 400 com a lista de erros (nome vazio).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categories",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"   \"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -977,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_list",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Listar",
+      "description": "Esperado: 200 com `{ data: [...] }`, só as categorias do usuário, em ordem alfabética.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categories",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -976,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_get",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Buscar por id",
+      "description": "Esperado: 200 com `{ data }`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -975,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_get_missing",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Buscar: id inexistente",
+      "description": "Esperado: 404 `Category not found` (o mesmo para a categoria de outro usuário).",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categories/00000000-0000-4000-8000-000000000000",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -974,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_get_invalid",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Buscar: id inválido",
+      "description": "Esperado: 400 (não é UUID).",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categories/abc",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -973,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_patch",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Editar",
+      "description": "Esperado: 200 com `{ data }`. Só os campos enviados mudam.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Supermercado\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -972,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_patch_null",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Editar: nome null",
+      "description": "Esperado: 400 (name não aceita null).",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": null\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -971,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_patch_clear",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Editar: limpar a descrição",
+      "description": "Esperado: 200 com `description: null`.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": null\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -970,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_delete",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Excluir",
+      "description": "Esperado: 204, sem corpo. Com transações vinculadas: 409 `Category has transactions`.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -969,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_delete_missing",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Excluir: id inexistente",
+      "description": "Esperado: 404 `Category not found`.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/categories/00000000-0000-4000-8000-000000000000",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -968,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
