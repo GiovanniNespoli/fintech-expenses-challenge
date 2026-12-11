@@ -15,3 +15,13 @@ export function formatCurrency(
 ) {
   return (hideCents ? roundCurrency : currency).format(Number(value));
 }
+
+export function getInitials(name: string) {
+  const words = name.trim().split(/\s+/);
+  const initials = words.length > 1 ? [words[0], words.at(-1)] : words;
+
+  return initials
+    .map((word) => Array.from(word ?? '')[0])
+    .join('')
+    .toUpperCase();
+}

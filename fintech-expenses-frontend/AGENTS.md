@@ -10,7 +10,7 @@ Este frontend é a interface de um desafio técnico (MVP de controle de moviment
 - **React Compiler** ativado no Vite (decisão): não escreva `useMemo`/`useCallback`/`memo` por padrão. Use só como válvula de escape (por exemplo, referência estável em dependência de `useEffect`). Siga as regras do React (não mutar props/estado no render), senão o compiler ignora o componente.
 - **React Router 8 em modo Data** (`createBrowserRouter` + `RouterProvider`) (decisão). Sem framework mode, sem SSR e **sem `loader`/`action`**: os dados vêm do TanStack Query. Use rotas de layout para proteger as páginas (`ProtectedRoute`, `PublicRoute`) e `errorElement` nas rotas. `RouterProvider` vem de `react-router/dom`.
 - **TanStack Query v5** para todo estado de servidor (cache, loading/erro, paginação, invalidação após mutations). **`AuthContext`** só para a sessão (token e usuário). Sem Zustand, Redux ou outro store (decisão; a justificativa vai no README, como o enunciado pede).
-- **Axios** com uma instância única, `axios` de `@/lib/axios` (`baseURL` de `import.meta.env.VITE_API_URL`), e interceptors: anexa `Authorization: Bearer`, e em 401 limpa a sessão e manda para o login. O 401 só encerra a sessão se a requisição **tinha token**: senha errada no login volta com o mesmo `code` (`UNAUTHORIZED`). O oxlint proíbe importar `axios` da biblioteca fora de `src/lib/`.
+- **Axios** com uma instância única, `axios` de `@/lib/api/axios` (`baseURL` de `import.meta.env.VITE_API_URL`), e interceptors: anexa `Authorization: Bearer`, e em 401 limpa a sessão e manda para o login. O 401 só encerra a sessão se a requisição **tinha token**: senha errada no login volta com o mesmo `code` (`UNAUTHORIZED`). O oxlint proíbe importar `axios` da biblioteca fora de `src/lib/`.
 - **React Hook Form + Zod 4** nos formulários; tipos do formulário derivados do schema (`z.infer`).
 - **Tailwind CSS 4** (configuração no CSS com `@theme`, sem `tailwind.config.js`) + **shadcn/ui** com base Radix (só os componentes usados, via `pnpm dlx shadcn@latest add`). Toasts com o componente `sonner` do shadcn: `<Toaster />` de `@/components/ui/sonner` e `toast` de `sonner`. Sem modo escuro e sem `next-themes`.
 - **Motion** (`motion/react`) apenas na tela de início (o botão que vira card, com `layoutId`). Ali, use `m.*` de `motion/react-m` (o `LazyMotion strict` recusa `motion.*`) e os tempos de `lib/motion.ts`. Não ponha escala de hover em elemento com `layout`: ela quebra a animação, então a escala fica num filho. Cards, frases laterais e bolinhas orbitam em CSS (`Orbiter` + utilitários `orbit-x`/`orbit-y`): o raio muda por variável, nunca por `layout`. As demais animações são em CSS, com os utilitários de `src/index.css`.
@@ -35,12 +35,12 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   - Cabeçalho fixo com o filtro de período, o nome e o avatar, que abre um menu com Configurações e Sair.
   - Cards de resumo: saldo atual com o botão "Nova transação", total de entradas e total de saídas do período.
   - Top 3 categorias por saídas.
-  - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações) e paginação. A API devolve a lista de categorias completa: busca e paginação dela são feitas no front.
+  - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações), busca e paginação. Nas duas abas, quem busca e pagina é a API.
 - **Formulários** (transação, categoria e perfil) abrem num painel que desliza pela direita, sem rota própria. Clicar no item da tabela abre o painel preenchido, com a opção de excluir.
 - **Período, filtros, aba e página ficam na URL** (`useSearchParams`) (decisão).
 - Feedback visual de erro e de sucesso em toda ação (toast + estados de loading/vazio/erro).
 
-**Segunda etapa** (a API ainda não tem esses dados; exige PR no backend): gráfico de entradas x saídas por mês, gastos por todas as categorias e busca nas transações. Não calcule isso no front.
+**Segunda etapa** (a API já entrega os dados): gráfico de entradas x saídas por mês (`GET /dashboard/monthly`), gastos por todas as categorias (`GET /dashboard/expenses-by-category`) e busca nas transações (`search`). Não calcule isso no front.
 
 ### Organização e qualidade de código
 - Estrutura:
@@ -56,12 +56,14 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
       pages/            # responsabilidades e integrações de cada parte da tela
         public/login/   # landing/ (textos), orbit/ (o que gira), access/ (painel e formulários)
         private/        # dashboard/, transaction/, category/, profile/
-    contexts/           # AuthContext
+    contexts/           # AuthContext (contexto e useAuthContext) e AuthProvider
     hooks/              # um por recurso: useAuth, useCategories, useTransactions, useDashboard...
     interfaces/         # contrato da API e domínio
     schemas/            # schemas Zod dos formulários
     routes/             # definição de rotas, ProtectedRoute e PublicRoute
-    lib/                # axios, queryClient, queryKeys, errorMessages, format, utils
+    lib/                # format, motion e utils
+      api/              # conexão com o backend: axios, session, queryClient e queryKeys
+      errors/           # erro da API para a tela: errorMessages e formErrors
   ```
 - Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; os arquivos de `ui/` mantêm o nome do shadcn.
 - **`ui/` ou `shared/` (decisão):** `ui/` tem a peça única do shadcn, **editada direto** com o estilo do Figma. `shared/` tem o que junta peças ou acrescenta comportamento. Não crie wrapper só para trocar estilo.
@@ -69,17 +71,18 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   - `shared/`: `Input`, `Select` e `DatePicker` (com rótulo e erro), `SegmentedControl`, `FormPanel`, `ConfirmDialog`, `Pagination`. As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
   - Depois de um `shadcn add`, ajuste o componente ao tema e apague as classes `dark:`. Não rode com `--overwrite`: apagaria o nosso estilo.
 - Componente com **mais de ~150 linhas deve ser dividido** (critério citado no enunciado).
-- **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada `api/`, e componente não chama Axios direto. O hook devolve dados e funções prontas:
+- **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada com funções por endpoint (`lib/api/` é só a conexão), e componente não chama Axios direto. O hook devolve dados e funções prontas:
   ```ts
   const { categories, isLoading, createCategory, isCreating } = useCategories();
   createCategory(body);
   createCategory(body, { onSuccess: closePanel }); // quando a tela precisa reagir
   ```
 - **`usePeriod`** guarda o período na URL e sempre devolve as duas datas. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. **`useTransactions`** cuida de tipo, categoria e página.
-- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthContext.tsx`). As telas usam `useAuthContext()`: cada chamada de `useAuth()` criaria uma sessão separada. O token fica no `localStorage` (risco de XSS registrado no README), e o logout limpa o cache do React Query.
+- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthProvider.tsx`). As telas usam `useAuthContext()` (`contexts/AuthContext.ts`). O token fica no `localStorage` (risco de XSS registrado no README) e só `lib/api/session.ts` mexe nele: toda troca de token limpa o cache do React Query e avisa o React, inclusive entre abas. O redirecionamento é da `ProtectedRoute` e da `PublicRoute`, nunca do interceptor.
+- **Erros de formulário (decisão):** erro 4xx aparece no formulário, com `showFormErrors` de `lib/errors/formErrors.ts` (no campo citado em `details` ou num alerta acima do botão). Rede e 5xx viram toast, no hook. Desabilitar o botão não basta contra envio duplo, porque a validação é assíncrona: o hook ignora o envio se já houver um em andamento (`isMutating`).
 - **Cada componente controla o painel que ele mesmo abre.** Criar e editar usam o mesmo componente (`<TransactionPanel transaction={...} />`).
 - Use `interface`/`type` para modelar o domínio, não só para calar o compilador. Generics, `as const` e utility types (`Pick`, `Omit`, `Partial`) quando fizerem sentido. Prefira objeto `as const` a `enum` (mesmo padrão do backend).
-- Query keys centralizadas em `lib/queryKeys.ts`; invalide as queries afetadas após cada mutation (por exemplo, criar transação invalida transações e dashboard).
+- Query keys centralizadas em `lib/api/queryKeys.ts`; invalide as queries afetadas após cada mutation (por exemplo, criar transação invalida transações e dashboard).
 
 ### Design
 - Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) estão em `src/index.css`. Use sempre os tokens (`text-income`, `border-border-strong`), nunca a cor direta.
