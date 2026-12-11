@@ -25,7 +25,7 @@ export function Stat({
   return (
     <div className="flex flex-col gap-2 pt-4 whitespace-nowrap">
       <div className="h-px bg-border-strong" />
-      <p className="eyebrow leading-3.25 text-muted-foreground">{label}</p>
+      <p className="eyebrow leading-3.25">{label}</p>
       <p
         className={cn(
           'font-heading text-[40px] tracking-[-0.5px]',

@@ -1,7 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { RouteError } from '@/components/shared/RouteError';
 import { NotFound } from '@/pages/NotFound';
-import { Dashboard } from '@/pages/private/Dashboard';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { PublicRoute } from '@/routes/PublicRoute';
 
@@ -29,7 +28,15 @@ export const router = createBrowserRouter([
       },
       {
         element: <ProtectedRoute />,
-        children: [{ path: '/dashboard', element: <Dashboard /> }],
+        children: [
+          {
+            path: '/dashboard',
+            lazy: async () => {
+              const { Dashboard } = await import('@/pages/private/Dashboard');
+              return { Component: Dashboard };
+            },
+          },
+        ],
       },
       { path: '*', element: <NotFound /> },
     ],

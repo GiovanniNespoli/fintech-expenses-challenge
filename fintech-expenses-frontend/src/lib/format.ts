@@ -1,3 +1,5 @@
+import type { TransactionType } from '@/interfaces/transaction';
+
 const currency = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -24,4 +26,45 @@ export function getInitials(name: string) {
     .map((word) => Array.from(word ?? '')[0])
     .join('')
     .toUpperCase();
+}
+
+const compact = new Intl.NumberFormat('pt-BR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+const SIGNS: Record<TransactionType, string> = { INCOME: '+', EXPENSE: '−' };
+
+export function formatSignedCurrency(value: string, type: TransactionType) {
+  return `${SIGNS[type]} ${formatCurrency(value)}`;
+}
+
+export function formatCompact(value: number) {
+  return compact.format(value);
+}
+
+export function formatDay(date: string) {
+  const [, month, day] = date.split('-');
+  return `${day}/${month}`;
+}
+
+const MONTH_FORMATS = {
+  name: new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }),
+  short: new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' }),
+  full: new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }),
+} as const;
+
+export function formatMonth(month: string, style: keyof typeof MONTH_FORMATS) {
+  const text = MONTH_FORMATS[style]
+    .format(new Date(`${month}-01T00:00:00Z`))
+    .replace('.', '');
+  return style === 'name' ? text : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function formatCount(count: number, singular: string, plural: string) {
+  return `${count} ${count === 1 ? singular : plural}`;
 }

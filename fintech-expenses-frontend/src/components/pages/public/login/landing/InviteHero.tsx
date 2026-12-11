@@ -16,7 +16,7 @@ export function InviteHero() {
       exit={{ opacity: 0, y: -12, transition: fade }}
       className="absolute inset-x-5 bottom-[calc(50%-54px)] flex flex-col items-center gap-4 text-center max-md:[@media(min-height:600px)_and_(max-height:799px)]:bottom-[calc(50%+30px)] max-md:[@media(max-height:599px)]:bottom-[calc(50%-62px)] md:bottom-[calc(50%-104px)] md:gap-5"
     >
-      <p className="eyebrow leading-3 text-muted-foreground max-md:text-[10px]">
+      <p className="eyebrow leading-3 max-md:text-[10px]">
         Teck Soluções · Finanças
       </p>
       <h1 className="font-heading text-[clamp(54px,10vw,80px)] [font-feature-settings:'liga'] leading-[0.95] tracking-[-1px] italic md:tracking-[-1.5px]">

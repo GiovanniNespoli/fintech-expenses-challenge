@@ -60,7 +60,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          'fixed z-50 flex flex-col bg-popover bg-clip-padding text-sm text-popover-foreground shadow-modal data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:border-border-strong data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:max-w-120 wipe',
+          'fixed z-50 flex flex-col bg-popover bg-clip-padding text-sm text-popover-foreground shadow-modal data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-[calc(100dvh-4rem)] data-[side=bottom]:rounded-t-lg data-[side=bottom]:border-t data-[side=bottom]:border-border-strong data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:border-border-strong data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:max-w-120 wipe',
           className,
         )}
         {...props}
@@ -70,7 +70,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-7 right-8"
+              className="absolute top-7 right-5 md:right-8"
               size="icon-sm"
             >
               <XIcon />
@@ -88,7 +88,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="sheet-header"
       className={cn(
-        'mx-8 flex flex-col gap-2 border-b border-border-strong pt-7 pb-2',
+        'mx-5 flex flex-col gap-2 border-b border-border-strong pt-2.5 pb-2 md:mx-8 md:pt-7',
         className,
       )}
       {...props}
@@ -101,7 +101,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        'mt-auto flex items-center justify-end gap-3 border-t px-8 py-5',
+        'mt-auto flex items-center justify-end gap-3 border-t px-5 py-4 md:px-8 md:py-5',
         className,
       )}
       {...props}
@@ -117,7 +117,7 @@ function SheetTitle({
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        'font-heading text-[40px] leading-12 tracking-[-0.5px] text-foreground italic',
+        'font-heading text-[32px] leading-10 tracking-[-0.5px] text-foreground italic md:text-[40px] md:leading-12',
         className,
       )}
       {...props}

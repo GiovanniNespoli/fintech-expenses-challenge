@@ -16,9 +16,9 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
   return (
     <nav
       aria-label="Paginação"
-      className="flex flex-wrap items-center justify-between gap-3 border-t py-3 text-[13px]"
+      className="flex flex-wrap items-center justify-center gap-3 border-t sm:justify-between py-3 text-[13px]"
     >
-      <p className="text-muted-foreground">
+      <p className="text-muted-foreground max-sm:hidden">
         Mostrando {first}–{last} de {total}
       </p>
       <div className="flex items-center gap-2">
@@ -31,7 +31,8 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
           ← Anterior
         </Button>
         <span className="font-medium">
-          Página {page} de {totalPages}
+          <span className="max-sm:sr-only">Página </span>
+          {page} de {totalPages}
         </span>
         <Button
           variant="outline"

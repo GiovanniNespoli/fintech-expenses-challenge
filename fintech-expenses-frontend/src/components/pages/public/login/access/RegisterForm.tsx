@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { FormAlert } from '@/components/pages/public/login/access/FormAlert';
-import type { AuthFormProps } from '@/components/pages/public/login/access/LoginForm';
-import { SubmitButton } from '@/components/pages/public/login/access/SubmitButton';
+import { AuthForm } from '@/components/pages/public/login/access/AuthForm';
+import type { AuthEmailProps } from '@/components/pages/public/login/access/LoginForm';
 import { Input } from '@/components/shared/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { getApiError } from '@/lib/errors/errorMessages';
 import { showFormErrors } from '@/lib/errors/formErrors';
 import { registerSchema, type RegisterValues } from '@/schemas/auth';
 
-export function RegisterForm({ email, onEmailChange }: AuthFormProps) {
+export function RegisterForm({ email, onEmailChange }: AuthEmailProps) {
   const { register: createAccount, isRegistering } = useAuthContext();
   const {
     register,
@@ -36,13 +35,13 @@ export function RegisterForm({ email, onEmailChange }: AuthFormProps) {
   }
 
   return (
-    <form
-      noValidate
-      aria-busy={isRegistering}
+    <AuthForm
+      submitLabel="Criar conta"
+      isPending={isRegistering}
+      error={errors.root?.message}
       onSubmit={handleSubmit((values) =>
         createAccount(values, { onError: handleError }),
       )}
-      className="flex w-full flex-col gap-4.5 md:gap-5"
     >
       <Input
         label="Nome"
@@ -72,8 +71,6 @@ export function RegisterForm({ email, onEmailChange }: AuthFormProps) {
         error={errors.password?.message}
         {...register('password')}
       />
-      <FormAlert message={errors.root?.message} />
-      <SubmitButton label="Criar conta" isPending={isRegistering} />
-    </form>
+    </AuthForm>
   );
 }

@@ -9,6 +9,11 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
+export interface Paginated<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
 export type ErrorCode =
   | 'BAD_REQUEST'
   | 'VALIDATION_ERROR'
