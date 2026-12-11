@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEnum,
@@ -34,23 +35,37 @@ export class CreateTransactionDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
+  @ApiProperty({ example: 'Compras do mês', maxLength: 255 })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   description!: string;
 
+  @ApiProperty({
+    type: Number,
+    example: 312.45,
+    minimum: 0.01,
+    maximum: 9999999999.99,
+    description: 'Positivo, com no máximo 2 casas. O sinal vem do tipo.',
+  })
   @IsNumber()
   @IsPositive()
   @Max(9999999999.99)
   @Validate(TwoDecimalPlaces)
   amount!: number;
 
+  @ApiProperty({ enum: TransactionType, enumName: 'TransactionType' })
   @IsEnum(TransactionType)
   type!: TransactionType;
 
+  @ApiProperty({ format: 'date', example: '2026-12-03' })
   @IsDateOnly()
   date!: string;
 
+  @ApiProperty({
+    format: 'uuid',
+    description: 'Categoria do próprio usuário; de outro usuário dá 404.',
+  })
   @IsUUID()
   categoryId!: string;
 }
