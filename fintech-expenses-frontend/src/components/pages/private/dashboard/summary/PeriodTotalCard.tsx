@@ -1,7 +1,7 @@
 import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCard';
 import { Stat } from '@/components/shared/Stat';
 import { Button } from '@/components/ui/button';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { useDashboardFilters } from '@/hooks/useDashboard';
 import {
   TRANSACTION_LABEL,
   type TransactionType,
@@ -10,8 +10,8 @@ import { formatCount, formatMonth, formatSignedCurrency } from '@/lib/format';
 
 interface PeriodTotalCardProps {
   type: TransactionType;
-  total: string;
-  count: number;
+  total?: string;
+  count?: number;
   step: number;
 }
 
@@ -39,11 +39,12 @@ export function PeriodTotalCard({
             <span className="max-md:hidden"> no período</span>
           </>
         }
-        value={formatSignedCurrency(total, type)}
+        isLoading={total === undefined || count === undefined}
+        value={total && formatSignedCurrency(total, type)}
         valueClassName="text-2xl md:text-4xl"
         caption={
           <>
-            {formatCount(count, 'transação', 'transações')}
+            {formatCount(count ?? 0, 'transação', 'transações')}
             <span className="max-md:hidden">
               {' '}
               em {formatMonth(month, 'name')}

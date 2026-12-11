@@ -1,28 +1,41 @@
+import { cn } from 'cn';
 import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCard';
-import {
-  MISSING_IN_API,
-  SUMMARY,
-} from '@/components/pages/private/dashboard/mock';
 import { PeriodTotalCard } from '@/components/pages/private/dashboard/summary/PeriodTotalCard';
 import { TransactionPanel } from '@/components/pages/private/transaction/TransactionPanel';
 import { CreateButton } from '@/components/shared/CreateButton';
+import { QueryError } from '@/components/shared/QueryError';
 import { Stat } from '@/components/shared/Stat';
+import { useDashboard } from '@/hooks/useDashboard';
 import { usePanel } from '@/hooks/usePanel';
 import { formatCurrency } from '@/lib/format';
 
 export function SummaryCards() {
   const panel = usePanel();
+  const { summary, isLoading, isError, isUpdating, retry } = useDashboard();
+
+  if (isError && !summary) {
+    return (
+      <DashboardCard step={1}>
+        <QueryError onRetry={retry} />
+      </DashboardCard>
+    );
+  }
 
   return (
     <section
       aria-label="Resumo do período"
-      className="grid grid-cols-2 gap-x-3 gap-y-4 md:gap-6 lg:grid-cols-3"
+      aria-busy={isLoading || isUpdating}
+      className={cn(
+        'grid grid-cols-2 gap-x-3 gap-y-4 transition-opacity duration-300 ease-smooth md:gap-6 lg:grid-cols-3',
+        isUpdating && 'opacity-60',
+      )}
     >
       <DashboardCard step={1} className="col-span-2 lg:col-span-1">
         <Stat
           tone="balance"
           label="Saldo atual"
-          value={formatCurrency(SUMMARY.balance)}
+          isLoading={isLoading}
+          value={summary && formatCurrency(summary.balance)}
           valueClassName="md:text-[48px]"
           caption="Acumulado de todas as transações"
         />
@@ -30,17 +43,21 @@ export function SummaryCards() {
       </DashboardCard>
       <PeriodTotalCard
         type="INCOME"
-        total={SUMMARY.income}
-        count={MISSING_IN_API.transactionCount.INCOME}
+        total={summary?.income}
+        count={summary?.incomeCount}
         step={2}
       />
       <PeriodTotalCard
         type="EXPENSE"
-        total={SUMMARY.expense}
-        count={MISSING_IN_API.transactionCount.EXPENSE}
+        total={summary?.expense}
+        count={summary?.expenseCount}
         step={3}
       />
-      <TransactionPanel open={panel.isOpen} onOpenChange={panel.setOpen} />
+      <TransactionPanel
+        key={panel.key}
+        open={panel.isOpen}
+        onOpenChange={panel.setOpen}
+      />
     </section>
   );
 }

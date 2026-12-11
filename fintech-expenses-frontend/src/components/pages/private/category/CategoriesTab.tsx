@@ -1,14 +1,11 @@
 import { CategoryPanel } from '@/components/pages/private/category/CategoryPanel';
-import {
-  listCategories,
-  MISSING_IN_API,
-} from '@/components/pages/private/dashboard/mock';
 import { CreateButton } from '@/components/shared/CreateButton';
 import type { DataListItem } from '@/components/shared/DataList';
 import type { DataColumn } from '@/components/shared/DataTable';
 import { RecordsView } from '@/components/shared/RecordsView';
 import { SearchInput } from '@/components/shared/SearchInput';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { useCategories, useCategoryActions } from '@/hooks/useCategories';
+import { useDashboardFilters } from '@/hooks/useDashboard';
 import { usePanel } from '@/hooks/usePanel';
 import type { Category } from '@/interfaces/category';
 import { formatCount } from '@/lib/format';
@@ -29,42 +26,51 @@ const COLUMNS: DataColumn<Category>[] = [
   {
     header: 'Transações',
     className: 'w-32 text-right',
-    cell: ({ id }) => MISSING_IN_API.categoryTransactionCount[id],
+    cell: ({ transactionCount }) => transactionCount,
   },
 ];
 
 const LIST_ITEM: DataListItem<Category> = {
   title: ({ name }) => <span className="font-medium">{name}</span>,
   subtitle: ({ description }) => description ?? 'Sem descrição',
-  aside: ({ id }) => (
+  aside: ({ transactionCount }) => (
     <span className="text-xs whitespace-nowrap text-muted-foreground">
-      {formatCount(
-        MISSING_IN_API.categoryTransactionCount[id],
-        'transação',
-        'transações',
-      )}
+      {formatCount(transactionCount, 'transação', 'transações')}
     </span>
   ),
 };
 
 export function CategoriesTab() {
-  const { search, page, setSearch, setPage, clear } = useDashboardFilters();
+  const { search, setSearch, setPage, clear } = useDashboardFilters();
+  const { records, isLoading, isError, isUpdating, retry } = useCategories(8);
+  const { deleteCategory, isDeleting } = useCategoryActions();
   const form = usePanel<Category>();
   const removal = usePanel<Category>();
 
   return (
     <>
       <RecordsView
-        records={listCategories({ search, page, limit: 8 })}
+        records={records}
+        isLoading={isLoading}
+        isError={isError}
+        isUpdating={isUpdating}
+        onRetry={retry}
         columns={COLUMNS}
         listItem={LIST_ITEM}
         getLabel={({ name }) => name}
         rowClassName="*:py-2.25"
+        hasFilters={search !== ''}
         emptyTitle="Nenhuma categoria encontrada"
+        blankTitle="Nenhuma categoria ainda"
+        blankDescription="Crie categorias para organizar suas transações."
+        createLabel="Nova categoria"
+        onCreate={() => form.show()}
         form={form}
         removal={removal}
         removalTitle="Excluir categoria?"
         removalWarning="deixa de aparecer nas suas categorias. Só é possível excluir categorias sem transações."
+        isRemoving={isDeleting}
+        onRemove={({ id }, options) => deleteCategory(id, options)}
         onClear={clear}
         onPageChange={setPage}
       >
@@ -84,6 +90,7 @@ export function CategoriesTab() {
         </div>
       </RecordsView>
       <CategoryPanel
+        key={form.key}
         category={form.item}
         open={form.isOpen}
         onOpenChange={form.setOpen}

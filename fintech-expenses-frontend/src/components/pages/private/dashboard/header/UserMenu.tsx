@@ -49,6 +49,7 @@ export function UserMenu() {
         </DropdownMenuContent>
       </DropdownMenu>
       <ProfilePanel
+        key={profile.key}
         user={user}
         open={profile.isOpen}
         onOpenChange={profile.setOpen}

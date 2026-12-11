@@ -1,15 +1,32 @@
+export interface Period {
+  startDate: string;
+  endDate: string;
+}
+
 export interface ExpenseCategory {
   categoryId: string;
   name: string;
   total: string;
 }
 
+export interface TopExpenseCategory extends ExpenseCategory {
+  share: number;
+}
+
 export interface DashboardSummary {
-  period: { startDate: string; endDate: string };
+  period: Period;
   balance: string;
   income: string;
+  incomeCount: number;
   expense: string;
-  topExpenseCategories: ExpenseCategory[];
+  expenseCount: number;
+  topExpenseShare: number;
+  topExpenseCategories: TopExpenseCategory[];
+}
+
+export interface ExpensesByCategory {
+  period: Period;
+  categories: ExpenseCategory[];
 }
 
 export interface MonthlySummary {

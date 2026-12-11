@@ -1,9 +1,9 @@
-import { CATEGORIES } from '@/components/pages/private/dashboard/mock';
 import { CreateButton } from '@/components/shared/CreateButton';
 import { MultiSelect } from '@/components/shared/MultiSelect';
 import { SearchInput } from '@/components/shared/SearchInput';
 import { SegmentedControl } from '@/components/shared/SegmentedControl';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { useCategoryOptions } from '@/hooks/useCategories';
+import { useDashboardFilters } from '@/hooks/useDashboard';
 import { TRANSACTION_LABEL } from '@/interfaces/transaction';
 
 const TYPES = [
@@ -15,6 +15,8 @@ const TYPES = [
 export function TransactionFilters({ onCreate }: { onCreate: () => void }) {
   const { type, categoryIds, search, setType, setCategoryIds, setSearch } =
     useDashboardFilters();
+
+  const { options } = useCategoryOptions();
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-3.5 md:gap-x-3">
@@ -44,7 +46,7 @@ export function TransactionFilters({ onCreate }: { onCreate: () => void }) {
         label="Categorias"
         hideLabel
         placeholder="Todas as categorias"
-        options={CATEGORIES.map(({ id, name }) => ({ value: id, label: name }))}
+        options={options}
         value={categoryIds}
         onChange={setCategoryIds}
         className="max-sm:w-full sm:flex-1 md:max-w-75"

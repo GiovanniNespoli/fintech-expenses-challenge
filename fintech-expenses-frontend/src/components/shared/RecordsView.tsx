@@ -1,57 +1,107 @@
 import type { ReactNode } from 'react';
+import { cn } from 'cn';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataList, type DataListItem } from '@/components/shared/DataList';
 import { type DataColumn, DataTable } from '@/components/shared/DataTable';
 import { EmptyRecords } from '@/components/shared/EmptyRecords';
 import { Pagination } from '@/components/shared/Pagination';
+import { QueryError } from '@/components/shared/QueryError';
+import { RecordsSkeleton } from '@/components/shared/RecordsSkeleton';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Panel } from '@/hooks/usePanel';
+import { usePageClamp } from '@/hooks/usePageClamp';
 import type { Paginated } from '@/interfaces/api';
 
+interface RemoveOptions {
+  onSuccess: () => void;
+  onSettled: () => void;
+}
+
 interface RecordsViewProps<T> {
-  records: Paginated<T>;
+  records?: Paginated<T>;
+  isLoading: boolean;
+  isError: boolean;
+  isUpdating: boolean;
+  onRetry: () => void;
   columns: readonly DataColumn<T>[];
   listItem: DataListItem<T>;
   getLabel: (item: T) => string;
   rowClassName?: string;
+  hasFilters: boolean;
   emptyTitle: string;
+  blankTitle: string;
+  blankDescription: string;
+  createLabel: string;
+  onCreate: () => void;
   form: Panel<T>;
   removal: Panel<T>;
   removalTitle: string;
   removalWarning: string;
+  isRemoving: boolean;
+  onRemove: (item: T, options: RemoveOptions) => void;
   onClear: () => void;
   onPageChange: (page: number) => void;
   children: ReactNode;
 }
 
 export function RecordsView<T extends { id: string }>({
-  records: { data, meta },
+  records,
+  isLoading,
+  isError,
+  isUpdating,
+  onRetry,
   columns,
   listItem,
   getLabel,
   rowClassName,
+  hasFilters,
   emptyTitle,
+  blankTitle,
+  blankDescription,
+  createLabel,
+  onCreate,
   form,
   removal,
   removalTitle,
   removalWarning,
+  isRemoving,
+  onRemove,
   onClear,
   onPageChange,
   children,
 }: RecordsViewProps<T>) {
   const isTable = useMediaQuery('(min-width: 640px)');
-  const shared = {
-    items: data,
-    getLabel,
-    onEdit: form.show,
-    onDelete: removal.show,
-  };
+  const isBeyondLastPage = usePageClamp(records?.meta, onPageChange);
 
   function renderRecords() {
-    if (data.length === 0) {
-      return <EmptyRecords title={emptyTitle} onClear={onClear} />;
+    if (isLoading) {
+      return <RecordsSkeleton />;
+    }
+    if (!records) return <QueryError onRetry={onRetry} />;
+    if (records.data.length === 0) {
+      return hasFilters ? (
+        <EmptyRecords
+          title={emptyTitle}
+          description="Tente outro termo ou limpe os filtros."
+          actionLabel="Limpar filtros"
+          onAction={onClear}
+        />
+      ) : (
+        <EmptyRecords
+          title={blankTitle}
+          description={blankDescription}
+          actionLabel={createLabel}
+          onAction={onCreate}
+        />
+      );
     }
 
+    const shared = {
+      items: records.data,
+      getLabel,
+      onEdit: form.show,
+      onDelete: removal.show,
+    };
     return isTable ? (
       <DataTable {...shared} columns={columns} rowClassName={rowClassName} />
     ) : (
@@ -59,23 +109,40 @@ export function RecordsView<T extends { id: string }>({
     );
   }
 
-  function handleDelete() {
-    removal.setOpen(false);
-    form.setOpen(false);
+  function handleConfirm() {
+    if (!removal.item) return;
+    onRemove(removal.item, {
+      onSuccess: () => form.setOpen(false),
+      onSettled: () => removal.setOpen(false),
+    });
   }
 
   return (
     <div className="flex flex-col gap-3.5 md:gap-5">
       {children}
-      {renderRecords()}
-      <Pagination meta={meta} onPageChange={onPageChange} />
+      <div
+        className={cn(
+          'transition-opacity duration-300 ease-smooth',
+          isUpdating && 'opacity-60',
+        )}
+      >
+        {isError && !records ? (
+          <QueryError onRetry={onRetry} />
+        ) : (
+          renderRecords()
+        )}
+      </div>
+      {records && !isBeyondLastPage && (
+        <Pagination meta={records.meta} onPageChange={onPageChange} />
+      )}
       <ConfirmDialog
         open={removal.isOpen}
         onOpenChange={removal.setOpen}
         title={removalTitle}
         description={`“${removal.item ? getLabel(removal.item) : ''}” ${removalWarning}`}
         confirmLabel="Excluir"
-        onConfirm={handleDelete}
+        isPending={isRemoving}
+        onConfirm={handleConfirm}
       />
     </div>
   );

@@ -1,4 +1,3 @@
-import { listTransactions } from '@/components/pages/private/dashboard/mock';
 import { TransactionAmount } from '@/components/pages/private/transaction/TransactionAmount';
 import { TransactionBadge } from '@/components/pages/private/transaction/TransactionBadge';
 import { TransactionFilters } from '@/components/pages/private/transaction/TransactionFilters';
@@ -6,9 +5,13 @@ import { TransactionPanel } from '@/components/pages/private/transaction/Transac
 import type { DataListItem } from '@/components/shared/DataList';
 import type { DataColumn } from '@/components/shared/DataTable';
 import { RecordsView } from '@/components/shared/RecordsView';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { useDashboardFilters } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePanel } from '@/hooks/usePanel';
+import {
+  useTransactionActions,
+  useTransactions,
+} from '@/hooks/useTransactions';
 import type { Transaction } from '@/interfaces/transaction';
 import { formatDay } from '@/lib/format';
 
@@ -58,36 +61,45 @@ const LIST_ITEM: DataListItem<Transaction> = {
 };
 
 export function TransactionsTab() {
-  const { type, categoryIds, search, page, setPage, clear } =
-    useDashboardFilters();
+  const { type, categoryIds, search, setPage, clear } = useDashboardFilters();
   const isTable = useMediaQuery('(min-width: 640px)');
+  const { records, isLoading, isError, isUpdating, retry } = useTransactions(
+    isTable ? 8 : 6,
+  );
+  const { deleteTransaction, isDeleting } = useTransactionActions();
   const form = usePanel<Transaction>();
   const removal = usePanel<Transaction>();
 
   return (
     <>
       <RecordsView
-        records={listTransactions({
-          type,
-          categoryIds,
-          search,
-          page,
-          limit: isTable ? 8 : 6,
-        })}
+        records={records}
+        isLoading={isLoading}
+        isError={isError}
+        isUpdating={isUpdating}
+        onRetry={retry}
         columns={COLUMNS}
         listItem={LIST_ITEM}
         getLabel={({ description }) => description}
+        hasFilters={!!type || categoryIds.length > 0 || search !== ''}
         emptyTitle="Nenhuma transação encontrada"
+        blankTitle="Nenhuma transação neste período"
+        blankDescription="Registre uma entrada ou saída para ver os números aqui."
+        createLabel="Nova transação"
+        onCreate={() => form.show()}
         form={form}
         removal={removal}
         removalTitle="Excluir transação?"
         removalWarning="sai do saldo e dos totais. Essa ação não pode ser desfeita."
+        isRemoving={isDeleting}
+        onRemove={({ id }, options) => deleteTransaction(id, options)}
         onClear={clear}
         onPageChange={setPage}
       >
         <TransactionFilters onCreate={() => form.show()} />
       </RecordsView>
       <TransactionPanel
+        key={form.key}
         transaction={form.item}
         open={form.isOpen}
         onOpenChange={form.setOpen}

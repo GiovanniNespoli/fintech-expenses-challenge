@@ -25,7 +25,7 @@ Este frontend é a interface de um desafio técnico (MVP de controle de moviment
 - **Datas** são só `YYYY-MM-DD`, nos dois sentidos. Não use `new Date('YYYY-MM-DD')` para exibir (vira meia-noite UTC e mostra o dia anterior no Brasil): formate a partir da string ou com `timeZone: 'UTC'`.
 - **Filtros:** omita parâmetros vazios (`?type=` dá 400) e envie só os que a API conhece (qualquer outro também dá 400). `limit` máximo 100. No dashboard, mande `startDate` e `endDate` juntos ou nenhum (sem período, a API usa o mês corrente).
 - Recurso de outro usuário volta 404, e excluir categoria com transações volta 409: trate os dois com mensagem clara.
-- **O frontend não calcula indicadores.** Saldo, totais e top 3 vêm prontos do `GET /dashboard`.
+- **O frontend não calcula indicadores.** Saldo, totais, quantidade de transações, top 3 e a porcentagem de cada categoria vêm prontos do `GET /dashboard` (`incomeCount`, `expenseCount`, `topExpenseShare` e `share`). Cada categoria traz `transactionCount`, de todo o histórico.
 
 ### Telas
 São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
@@ -36,11 +36,11 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   - Cards de resumo: saldo atual com o botão "Nova transação", total de entradas e total de saídas do período.
   - Top 3 categorias por saídas.
   - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações), busca e paginação. Nas duas abas, quem busca e pagina é a API.
-- **Formulários** (transação, categoria e perfil) abrem num painel que desliza pela direita, sem rota própria. Clicar no item da tabela abre o painel preenchido, com a opção de excluir.
+- **Formulários** (transação, categoria e perfil: nome e e-mail) abrem num painel que desliza pela direita, sem rota própria. Clicar no item da tabela abre o painel preenchido, com a opção de excluir.
 - **Período, filtros, aba e página ficam na URL** (`useSearchParams`) (decisão).
 - Feedback visual de erro e de sucesso em toda ação (toast + estados de loading/vazio/erro).
 
-**Segunda etapa** (a API já entrega os dados): gráfico de entradas x saídas por mês (`GET /dashboard/monthly`), gastos por todas as categorias (`GET /dashboard/expenses-by-category`) e busca nas transações (`search`). Não calcule isso no front.
+**Segunda etapa** (já integrada): gráfico de entradas x saídas por mês (`GET /dashboard/monthly`), gastos por todas as categorias (`GET /dashboard/expenses-by-category`) e busca nas transações (`search`). Não calcule isso no front.
 
 ### Organização e qualidade de código
 - Estrutura:
@@ -57,7 +57,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
         public/login/   # landing/ (textos), orbit/ (o que gira), access/ (painel e formulários)
         private/        # dashboard/, transaction/, category/, profile/
     contexts/           # AuthContext (contexto e useAuthContext) e AuthProvider
-    hooks/              # um por recurso: useAuth, useCategories, useTransactions, useDashboard...
+    hooks/              # um arquivo por recurso: useAuth, useCategories, useTransactions, useDashboard e useSubmit
     interfaces/         # contrato da API e domínio
     schemas/            # schemas Zod dos formulários
     routes/             # definição de rotas, ProtectedRoute e PublicRoute
@@ -73,13 +73,18 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   - Botão em envio usa `isPending` do `Button` (loader e bloqueio); não monte o loader à mão.
   - Depois de um `shadcn add`, ajuste o componente ao tema e apague as classes `dark:`. Não rode com `--overwrite`: apagaria o nosso estilo.
 - Componente com **mais de ~150 linhas deve ser dividido** (critério citado no enunciado).
-- **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada com funções por endpoint (`lib/api/` é só a conexão), e componente não chama Axios direto. O hook devolve dados e funções prontas:
+- **Um arquivo de hooks por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Como a lista só lê e o painel só grava, o arquivo tem mais de um hook (`useTransactions` e `useTransactionActions`, `useCategories`, `useCategoryOptions` e `useCategoryActions`, `useDashboard`, `useMonthly` e `useExpensesByCategory`), para ninguém buscar dado à toa. Não há camada com funções por endpoint (`lib/api/` é só a conexão), e componente não chama Axios direto. O hook devolve dados e funções prontas:
   ```ts
-  const { categories, isLoading, createCategory, isCreating } = useCategories();
+  const { createCategory, isCreating } = useCategoryActions();
   createCategory(body);
   createCategory(body, { onSuccess: closePanel }); // quando a tela precisa reagir
   ```
-- **`usePeriod`** guarda o período na URL e sempre devolve as duas datas. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. **`useTransactions`** cuida de tipo, categoria e página.
+  - **Gravações usam `useSubmit`** (`hooks/useSubmit.ts`): ignora o envio se já houver um em andamento e mostra toast em rede e 5xx. Passando `clientErrors`, o 4xx também vira toast (é o caso do excluir, que não tem formulário).
+  - **Depois de gravar**, a transação atualiza transações, dashboard e categorias (a contagem muda); criar categoria atualiza só as categorias; editar ou excluir categoria atualiza as três. Um 404 também atualiza as listas.
+  - **Listas e dashboard** usam `keepPreviousData`: ao trocar período, filtro ou página, os dados antigos ficam esmaecidos até os novos chegarem. Use `getQueryState` (`lib/api/queryState.ts`) para devolver `isLoading`, `isError`, `isUpdating` e `retry`.
+- **Filtros na URL:** `useDashboardFilters` (em `hooks/useDashboard.ts`) guarda período, aba, tipo, categorias, busca e página, e sempre devolve as duas datas do mês. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. Valores que a API recusaria (id que não é UUID, página inválida, busca vazia ou acima de 100 caracteres) são descartados. A busca espera 300 ms sem digitação, e uma página além da última volta para a última (`usePageClamp`).
+- **Formulários dos painéis (decisão):** React Hook Form + Zod, como no login. Cada painel é remontado a cada abertura (`<Painel key={panel.key} />`, com `key` do `usePanel`), então nunca traz restos da edição anterior. O `FormPanel` trava os campos e não fecha durante o envio, e mostra o erro geral acima dos botões. O valor aceita `1.234,56` (`parseAmount`) e vai como número. **React Compiler:** o objeto do `useForm` não muda de referência, então um filho que lê `formState.errors` não atualiza; passe as mensagens como texto.
+- **Perfil:** só nome e e-mail. A API não tem troca de senha.
 - **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthProvider.tsx`). As telas usam `useAuthContext()` (`contexts/AuthContext.ts`). O token fica no `localStorage` (risco de XSS registrado no README) e só `lib/api/session.ts` mexe nele: toda troca de token limpa o cache do React Query e avisa o React, inclusive entre abas. O redirecionamento é da `ProtectedRoute` e da `PublicRoute`, nunca do interceptor.
 - **Erros de formulário (decisão):** erro 4xx aparece no formulário, com `showFormErrors` de `lib/errors/formErrors.ts` (no campo citado em `details` ou num alerta acima do botão). Rede e 5xx viram toast, no hook. Desabilitar o botão não basta contra envio duplo, porque a validação é assíncrona: o hook ignora o envio se já houver um em andamento (`isMutating`).
 - **Cada componente controla o painel que ele mesmo abre.** Criar e editar usam o mesmo componente (`<TransactionPanel transaction={...} />`).

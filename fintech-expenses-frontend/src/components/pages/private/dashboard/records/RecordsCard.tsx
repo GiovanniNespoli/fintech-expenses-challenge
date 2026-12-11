@@ -1,14 +1,15 @@
 import { CategoriesTab } from '@/components/pages/private/category/CategoriesTab';
-import {
-  CATEGORIES,
-  TRANSACTIONS,
-} from '@/components/pages/private/dashboard/mock';
 import { TransactionsTab } from '@/components/pages/private/transaction/TransactionsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { useCategoryOptions } from '@/hooks/useCategories';
+import { useDashboard, useDashboardFilters } from '@/hooks/useDashboard';
 
 export function RecordsCard() {
   const { tab, setTab } = useDashboardFilters();
+  const { summary } = useDashboard();
+  const { total: categoryTotal } = useCategoryOptions();
+  const transactionTotal =
+    summary && summary.incomeCount + summary.expenseCount;
 
   return (
     <section
@@ -25,10 +26,11 @@ export function RecordsCard() {
       >
         <TabsList className="max-md:gap-6">
           <TabsTrigger value="transacoes">
-            Transações · {TRANSACTIONS.length}
+            Transações
+            {transactionTotal !== undefined && ` · ${transactionTotal}`}
           </TabsTrigger>
           <TabsTrigger value="categorias">
-            Categorias · {CATEGORIES.length}
+            Categorias{categoryTotal !== undefined && ` · ${categoryTotal}`}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="transacoes">

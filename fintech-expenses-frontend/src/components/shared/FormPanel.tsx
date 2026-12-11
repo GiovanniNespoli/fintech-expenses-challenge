@@ -1,4 +1,5 @@
 import type { ReactNode, SubmitEvent } from 'react';
+import { FormAlert } from '@/components/shared/FormAlert';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -19,6 +20,7 @@ interface FormPanelProps {
   description: string;
   submitLabel: string;
   isSaving?: boolean;
+  error?: string;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onDelete?: () => void;
   children: ReactNode;
@@ -32,6 +34,7 @@ export function FormPanel({
   description,
   submitLabel,
   isSaving = false,
+  error,
   onSubmit,
   onDelete,
   children,
@@ -43,12 +46,17 @@ export function FormPanel({
     onSubmit(event);
   }
 
+  function handleOpenChange(next: boolean) {
+    if (!isSaving) onOpenChange(next);
+  }
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side={isWide ? 'right' : 'bottom'}>
         <form
           noValidate
           onSubmit={handleSubmit}
+          aria-busy={isSaving}
           className="flex min-h-0 flex-1 flex-col"
         >
           <SheetHeader>
@@ -61,7 +69,10 @@ export function FormPanel({
             <SheetDescription>{description}</SheetDescription>
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-6 md:px-8 md:py-6">
-            {children}
+            <fieldset disabled={isSaving} className="contents">
+              {children}
+            </fieldset>
+            <FormAlert message={error} />
           </div>
           <SheetFooter>
             {onDelete && (
@@ -76,7 +87,12 @@ export function FormPanel({
               </Button>
             )}
             <SheetClose asChild>
-              <Button type="button" variant="outline" className="max-md:flex-1">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSaving}
+                className="max-md:flex-1"
+              >
                 Cancelar
               </Button>
             </SheetClose>
