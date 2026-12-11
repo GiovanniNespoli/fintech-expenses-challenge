@@ -25,7 +25,7 @@ export function LandingHeader({ stage }: { stage: AuthStage }) {
         layoutDependency={stage}
         transition={transition}
         className={cn(
-          'absolute top-4 right-5 eyebrow leading-8 text-muted-foreground max-md:text-[10px] md:top-7 md:right-12 md:leading-10',
+          'absolute top-4 right-5 eyebrow leading-8 max-md:text-[10px] md:top-7 md:right-12 md:leading-10',
           isAuth && 'md:max-xl:right-6',
         )}
       >

@@ -1,11 +1,11 @@
+import { StatusPage } from '@/components/shared/StatusPage';
+
 export function RouteError() {
   return (
-    <main role="alert" className="p-8">
-      <h1 className="text-2xl">Algo deu errado</h1>
-      <p>Não foi possível abrir esta página.</p>
-      <a href="/" className="underline">
-        Voltar para o início
-      </a>
-    </main>
+    <StatusPage
+      isError
+      title="Algo deu errado"
+      description="Não foi possível abrir esta página."
+    />
   );
 }

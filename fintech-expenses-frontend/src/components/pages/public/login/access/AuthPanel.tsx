@@ -86,9 +86,7 @@ export function AuthPanel({ mode, onDragStart }: AuthPanelProps) {
             className="mx-auto mb-3 h-1 w-10 rounded-sm bg-muted md:hidden"
           />
           <div className="flex items-center justify-between">
-            <p className="eyebrow leading-3.25 text-muted-foreground max-md:text-[10px]">
-              Acesso
-            </p>
+            <p className="eyebrow leading-3.25 max-md:text-[10px]">Acesso</p>
             <Link
               to="/"
               className="-m-2 p-2 text-xs leading-none font-medium focus-ring md:hidden"

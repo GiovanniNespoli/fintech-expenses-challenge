@@ -1,12 +1,5 @@
-import { Link } from 'react-router';
+import { StatusPage } from '@/components/shared/StatusPage';
 
 export function NotFound() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl">Página não encontrada</h1>
-      <Link to="/" className="underline">
-        Voltar para o início
-      </Link>
-    </main>
-  );
+  return <StatusPage title="Página não encontrada" />;
 }

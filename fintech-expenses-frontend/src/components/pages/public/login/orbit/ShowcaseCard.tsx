@@ -83,9 +83,7 @@ function TopCategories() {
   return (
     <div className="flex flex-col gap-3">
       <div className="h-px bg-border-strong" />
-      <p className="eyebrow leading-3.25 text-muted-foreground">
-        Top 3 categorias de saída
-      </p>
+      <p className="eyebrow leading-3.25">Top 3 categorias de saída</p>
       {SHOWCASE_TOP_CATEGORIES.map(({ name, total, share }, index) => (
         <div key={name} className="flex flex-col gap-2">
           <p className="flex items-baseline gap-2 text-[13px] leading-5.75">

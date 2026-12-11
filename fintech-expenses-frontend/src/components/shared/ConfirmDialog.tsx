@@ -1,4 +1,3 @@
-import { Loader2Icon } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -40,10 +39,9 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
           <Button
             variant="destructive"
-            disabled={isPending}
+            isPending={isPending}
             onClick={onConfirm}
           >
-            {isPending && <Loader2Icon className="animate-spin" />}
             {confirmLabel}
           </Button>
         </AlertDialogFooter>

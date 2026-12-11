@@ -1,18 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { FormAlert } from '@/components/pages/public/login/access/FormAlert';
-import { SubmitButton } from '@/components/pages/public/login/access/SubmitButton';
+import { AuthForm } from '@/components/pages/public/login/access/AuthForm';
 import { Input } from '@/components/shared/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { showFormErrors } from '@/lib/errors/formErrors';
 import { loginSchema, type LoginValues } from '@/schemas/auth';
 
-export interface AuthFormProps {
+export interface AuthEmailProps {
   email: string;
   onEmailChange: (email: string) => void;
 }
 
-export function LoginForm({ email, onEmailChange }: AuthFormProps) {
+export function LoginForm({ email, onEmailChange }: AuthEmailProps) {
   const { login, isLoggingIn } = useAuthContext();
   const {
     register,
@@ -34,13 +33,13 @@ export function LoginForm({ email, onEmailChange }: AuthFormProps) {
   }
 
   return (
-    <form
-      noValidate
-      aria-busy={isLoggingIn}
+    <AuthForm
+      submitLabel="Entrar"
+      isPending={isLoggingIn}
+      error={errors.root?.message}
       onSubmit={handleSubmit((values) =>
         login(values, { onError: handleError }),
       )}
-      className="flex w-full flex-col gap-4.5 md:gap-5"
     >
       <Input
         label="E-mail"
@@ -62,8 +61,6 @@ export function LoginForm({ email, onEmailChange }: AuthFormProps) {
         error={errors.password?.message}
         {...register('password')}
       />
-      <FormAlert message={errors.root?.message} />
-      <SubmitButton label="Entrar" isPending={isLoggingIn} />
-    </form>
+    </AuthForm>
   );
 }

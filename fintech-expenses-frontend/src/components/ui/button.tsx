@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import { Loader2Icon } from 'lucide-react';
 import { Slot } from 'radix-ui';
 
 const buttonVariants = cva(
@@ -15,11 +16,12 @@ const buttonVariants = cva(
         ghost: 'text-foreground hover:bg-muted',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        link: 'text-foreground underline underline-offset-4',
+        link: 'text-foreground underline underline-offset-3 motion-safe:hover:scale-100 motion-safe:active:scale-100',
       },
       size: {
         default: 'h-10.25 px-4 text-sm',
         sm: 'h-8 px-3 text-[13px]',
+        inline: 'inline-block border-0',
         'icon-sm': "size-7.5 [&_svg:not([class*='size-'])]:size-4.5",
       },
     },
@@ -35,10 +37,14 @@ function Button({
   variant = 'default',
   size = 'default',
   asChild = false,
+  isPending = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
+    isPending?: boolean;
   }) {
   const Comp = asChild ? Slot.Root : 'button';
 
@@ -48,8 +54,18 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || isPending}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {isPending && <Loader2Icon className="animate-spin" />}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }
 
