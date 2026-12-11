@@ -19,7 +19,7 @@ export function LandingHeader({ stage }: { stage: AuthStage }) {
         isAuth && 'max-md:opacity-40',
       )}
     >
-      <TeckWordmark className="absolute top-4 left-5 leading-8 max-md:text-[22px] md:top-7 md:left-12 md:leading-10" />
+      <TeckWordmark className="absolute top-4.25 left-5 max-md:h-7.5 md:top-7.5 md:left-12" />
       <m.p
         layout="position"
         layoutDependency={stage}
