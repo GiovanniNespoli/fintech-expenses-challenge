@@ -4,13 +4,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { Prisma, type User } from '../../generated/prisma/client.js';
+import { translatePrismaError } from '../../common/errors/prisma-error.js';
+import type { Prisma, User } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import type { UserResponseDto } from './dto/user-response.dto.js';
 
 const BCRYPT_ROUNDS = 10;
+
+const USER_ERRORS = {
+  P2002: () => new ConflictException('Email already in use'),
+  P2025: () => new NotFoundException('User not found'),
+};
 
 @Injectable()
 export class UsersService {
@@ -26,17 +32,6 @@ export class UsersService {
     };
   }
 
-  private translateError(error: unknown): unknown {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === 'P2002') {
-        return new ConflictException('Email already in use');
-      }
-      if (error.code === 'P2025')
-        return new NotFoundException('User not found');
-    }
-    return error;
-  }
-
   async create(dto: CreateUserDto): Promise<UserResponseDto> {
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
     try {
@@ -49,7 +44,7 @@ export class UsersService {
       });
       return this.toResponse(user);
     } catch (error) {
-      throw this.translateError(error);
+      throw translatePrismaError(error, USER_ERRORS);
     }
   }
 
@@ -73,7 +68,7 @@ export class UsersService {
       const user = await this.prisma.user.update({ where: { id }, data });
       return this.toResponse(user);
     } catch (error) {
-      throw this.translateError(error);
+      throw translatePrismaError(error, USER_ERRORS);
     }
   }
 
@@ -81,7 +76,7 @@ export class UsersService {
     try {
       await this.prisma.user.delete({ where: { id } });
     } catch (error) {
-      throw this.translateError(error);
+      throw translatePrismaError(error, USER_ERRORS);
     }
   }
 }
