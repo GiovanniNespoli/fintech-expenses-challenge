@@ -7,7 +7,6 @@ Plataforma interna para colaboradores registrarem e acompanharem movimentações
 | Aplicação (frontend) | https://teck-financas.up.railway.app |
 | API | https://teck-financas-api.up.railway.app |
 | Documentação da API (Swagger) | https://teck-financas-api.up.railway.app/docs |
-| Repositório | https://github.com/GiovanniNespoli/fintech-expenses-challenge |
 
 ### Acesso rápido (usuário seed)
 
