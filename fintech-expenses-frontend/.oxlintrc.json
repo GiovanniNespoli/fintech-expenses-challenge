@@ -3,7 +3,12 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
     "no-restricted-imports": [
       "error",
       {
@@ -11,6 +16,18 @@
           {
             "name": "axios",
             "message": "Use a instância de '@/lib/axios', que já tem a URL da API."
+          },
+          {
+            "name": "@/components/ui/input",
+            "message": "Use '@/components/shared/Input', que já traz rótulo e erro."
+          },
+          {
+            "name": "@/components/ui/select",
+            "message": "Use '@/components/shared/Select', que já traz rótulo e erro."
+          },
+          {
+            "name": "@/components/ui/toggle-group",
+            "message": "Use '@/components/shared/SegmentedControl', que já traz nome e opções."
           }
         ]
       }
@@ -19,11 +36,31 @@
   "overrides": [
     {
       "files": ["src/lib/**"],
-      "rules": { "no-restricted-imports": "off" }
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["src/components/shared/**", "src/components/ui/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "axios",
+                "message": "Use a instância de '@/lib/axios', que já tem a URL da API."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "files": ["src/components/ui/**"],
-      "rules": { "react/only-export-components": "off" }
+      "rules": {
+        "react/only-export-components": "off"
+      }
     }
   ]
 }

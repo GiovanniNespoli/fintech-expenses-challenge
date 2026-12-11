@@ -52,7 +52,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
       NotFound.tsx
     components/
       ui/               # shadcn
-      shared/           # usados em mais de um lugar: FormPanel, Pagination, ConfirmDialog, Teck*
+      shared/           # composições nossas, usadas em mais de um lugar
       pages/            # responsabilidades e integrações de cada parte da tela
         public/home/
         private/        # dashboard/, transaction/, category/, profile/
@@ -63,7 +63,11 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
     routes/             # definição de rotas, ProtectedRoute e PublicRoute
     lib/                # axios, queryClient, queryKeys, errorMessages, format, utils
   ```
-- Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; `ui/` fica como o shadcn gera.
+- Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; os arquivos de `ui/` mantêm o nome do shadcn.
+- **`ui/` ou `shared/` (decisão):** `ui/` tem a peça única do shadcn, **editada direto** com o estilo do Figma. `shared/` tem o que junta peças ou acrescenta comportamento. Não crie wrapper só para trocar estilo.
+  - `ui/`: `Button`, `Badge`, `Tabs`, `Table`, `DropdownMenu`, `Avatar`, `Skeleton`, `Toaster`.
+  - `shared/`: `Input`, `Select` e `DatePicker` (com rótulo e erro), `SegmentedControl`, `FormPanel`, `ConfirmDialog`, `Pagination`. As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
+  - Depois de um `shadcn add`, ajuste o componente ao tema e apague as classes `dark:`. Não rode com `--overwrite`: apagaria o nosso estilo.
 - Componente com **mais de ~150 linhas deve ser dividido** (critério citado no enunciado).
 - **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada `api/`, e componente não chama Axios direto. O hook devolve dados e funções prontas:
   ```ts
@@ -78,7 +82,9 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 - Query keys centralizadas em `lib/queryKeys.ts`; invalide as queries afetadas após cada mutation (por exemplo, criar transação invalida transações e dashboard).
 
 ### Design
-- Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) viram variáveis no `@theme`.
+- Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) estão em `src/index.css`. Use sempre os tokens (`text-income`, `border-border-strong`), nunca a cor direta.
+- Raio de 2px em controles e 4px no que flutua; cards e tabelas sem raio. Sombra (`shadow-popover`, `shadow-modal`) só no que flutua. Utilitários próprios: `focus-ring` e `eyebrow`.
+- Campo de data é o `DatePicker` de `shared/` (`Calendar` + `Popover` do shadcn), nunca `<input type="date">` (decisão). Recebe e devolve `YYYY-MM-DD` e mostra `dd/mm/aaaa`.
 - Fontes: **Instrument Serif** (Google Fonts) nos títulos e **Satoshi** (CSS do Fontshare) no texto. Carregue por CSS; não commite arquivos de fonte.
 - Logo e loader em SVG + CSS da marca Teck (componentes `TeckWordmark`/`TeckLoader`).
 - Nada de design system elaborado nem gráficos complexos (o enunciado diz que não é necessário).
