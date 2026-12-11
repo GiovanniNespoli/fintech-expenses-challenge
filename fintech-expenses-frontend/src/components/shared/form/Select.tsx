@@ -1,5 +1,5 @@
 import { type Ref, useId } from 'react';
-import { Field, type FieldProps } from '@/components/shared/Field';
+import { Field, type FieldProps } from '@/components/shared/form/Field';
 import {
   Select as BaseSelect,
   SelectContent,

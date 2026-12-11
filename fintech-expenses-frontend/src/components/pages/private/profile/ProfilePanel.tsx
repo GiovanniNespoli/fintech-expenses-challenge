@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { FormPanel } from '@/components/shared/FormPanel';
-import { Input } from '@/components/shared/Input';
+import { FormPanel } from '@/components/shared/form/FormPanel';
+import { Input } from '@/components/shared/form/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
 import type { User } from '@/interfaces/auth';
 import { getApiError } from '@/lib/errors/errorMessages';

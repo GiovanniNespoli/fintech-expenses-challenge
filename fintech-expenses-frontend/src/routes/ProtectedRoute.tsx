@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { SessionStatus } from '@/components/shared/SessionStatus';
+import { SessionStatus } from '@/components/shared/feedback/SessionStatus';
 import { useAuthContext } from '@/contexts/AuthContext';
 
 export function ProtectedRoute() {

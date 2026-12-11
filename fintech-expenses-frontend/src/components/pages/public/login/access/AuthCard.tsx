@@ -12,9 +12,9 @@ import * as m from 'motion/react-m';
 import { Link, useNavigate } from 'react-router';
 import { AuthPanel } from '@/components/pages/public/login/access/AuthPanel';
 import { Button } from '@/components/ui/button';
-import type { AuthChange, AuthMode, AuthStage } from '@/hooks/useAuthStage';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthChange, AuthMode, AuthStage } from '@/hooks/ui/useAuthStage';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 import { fade, morph, quick, resize } from '@/lib/motion';
 
 const SHAPES: Record<AuthStage, string> = {

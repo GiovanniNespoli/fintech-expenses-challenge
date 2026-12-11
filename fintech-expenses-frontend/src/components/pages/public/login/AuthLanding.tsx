@@ -14,7 +14,7 @@ import { LandingFooter } from '@/components/pages/public/login/landing/LandingFo
 import { LandingHeader } from '@/components/pages/public/login/landing/LandingHeader';
 import { Orbit } from '@/components/pages/public/login/orbit/Orbit';
 import { Showcase } from '@/components/pages/public/login/orbit/Showcase';
-import { useAuthStage } from '@/hooks/useAuthStage';
+import { useAuthStage } from '@/hooks/ui/useAuthStage';
 
 export function AuthLanding() {
   const { stage, mode, change } = useAuthStage();

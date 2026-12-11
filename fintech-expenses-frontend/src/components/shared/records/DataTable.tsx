@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from 'cn';
-import { RowActions } from '@/components/shared/RowActions';
+import { RowActions } from '@/components/shared/records/RowActions';
 import {
   Table,
   TableBody,

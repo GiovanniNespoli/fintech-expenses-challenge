@@ -4,14 +4,14 @@ import { CategoryBars } from '@/components/pages/private/dashboard/charts/Catego
 import { ChartHeading } from '@/components/pages/private/dashboard/charts/ChartHeading';
 import { MonthlyBars } from '@/components/pages/private/dashboard/charts/MonthlyBars';
 import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCard';
-import { QueryError } from '@/components/shared/QueryError';
-import { SegmentedControl } from '@/components/shared/SegmentedControl';
+import { QueryError } from '@/components/shared/feedback/QueryError';
+import { SegmentedControl } from '@/components/shared/form/SegmentedControl';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   useDashboardFilters,
   useExpensesByCategory,
   useMonthly,
-} from '@/hooks/useDashboard';
+} from '@/hooks/data/useDashboard';
 import { formatMonth } from '@/lib/format';
 
 const VIEWS = [

@@ -2,16 +2,16 @@ import { TransactionAmount } from '@/components/pages/private/transaction/Transa
 import { TransactionBadge } from '@/components/pages/private/transaction/TransactionBadge';
 import { TransactionFilters } from '@/components/pages/private/transaction/TransactionFilters';
 import { TransactionPanel } from '@/components/pages/private/transaction/TransactionPanel';
-import type { DataListItem } from '@/components/shared/DataList';
-import type { DataColumn } from '@/components/shared/DataTable';
-import { RecordsView } from '@/components/shared/RecordsView';
-import { useDashboardFilters } from '@/hooks/useDashboard';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { usePanel } from '@/hooks/usePanel';
+import type { DataListItem } from '@/components/shared/records/DataList';
+import type { DataColumn } from '@/components/shared/records/DataTable';
+import { RecordsView } from '@/components/shared/records/RecordsView';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
+import { usePanel } from '@/hooks/ui/usePanel';
 import {
   useTransactionActions,
   useTransactions,
-} from '@/hooks/useTransactions';
+} from '@/hooks/data/useTransactions';
 import type { Transaction } from '@/interfaces/transaction';
 import { formatDay } from '@/lib/format';
 

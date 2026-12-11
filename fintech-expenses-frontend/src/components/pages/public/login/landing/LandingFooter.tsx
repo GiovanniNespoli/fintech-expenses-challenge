@@ -1,5 +1,5 @@
 import * as m from 'motion/react-m';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 import { fade } from '@/lib/motion';
 
 const STEPS = [

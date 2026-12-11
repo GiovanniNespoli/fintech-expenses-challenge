@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { RowActions } from '@/components/shared/RowActions';
+import { RowActions } from '@/components/shared/records/RowActions';
 
 export interface DataListItem<T> {
   title: (item: T) => ReactNode;

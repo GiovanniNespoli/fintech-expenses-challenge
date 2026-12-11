@@ -1,8 +1,8 @@
 import { CategoriesTab } from '@/components/pages/private/category/CategoriesTab';
 import { TransactionsTab } from '@/components/pages/private/transaction/TransactionsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useCategoryOptions } from '@/hooks/useCategories';
-import { useDashboard, useDashboardFilters } from '@/hooks/useDashboard';
+import { useCategoryOptions } from '@/hooks/data/useCategories';
+import { useDashboard, useDashboardFilters } from '@/hooks/data/useDashboard';
 
 export function RecordsCard() {
   const { tab, setTab } = useDashboardFilters();

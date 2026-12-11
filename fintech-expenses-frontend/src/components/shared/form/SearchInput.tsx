@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Input } from '@/components/shared/Input';
+import { Input } from '@/components/shared/form/Input';
 
 const DEBOUNCE_MS = 300;
 const MAX_LENGTH = 100;

@@ -1,5 +1,5 @@
 import { type ComponentProps, useId } from 'react';
-import { Field, type FieldProps } from '@/components/shared/Field';
+import { Field, type FieldProps } from '@/components/shared/form/Field';
 import { Input as BaseInput } from '@/components/ui/input';
 
 type InputProps = FieldProps & Omit<ComponentProps<'input'>, 'className'>;

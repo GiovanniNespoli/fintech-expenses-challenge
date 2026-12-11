@@ -6,8 +6,8 @@ import {
   type ShowcaseKind,
 } from '@/components/pages/public/login/orbit/showcaseData';
 import { Stat } from '@/components/shared/Stat';
-import type { AuthStage } from '@/hooks/useAuthStage';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthStage } from '@/hooks/ui/useAuthStage';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 import { formatCurrency } from '@/lib/format';
 
 const SIZES: Record<ShowcaseKind, string> = {

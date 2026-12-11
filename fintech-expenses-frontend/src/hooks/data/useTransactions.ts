@@ -4,8 +4,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useDashboardFilters } from '@/hooks/useDashboard';
-import { useSubmit } from '@/hooks/useSubmit';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
+import { useSubmit } from '@/hooks/data/useSubmit';
 import type { ApiResponse, Paginated } from '@/interfaces/api';
 import type { Transaction } from '@/interfaces/transaction';
 import { axios } from '@/lib/api/axios';

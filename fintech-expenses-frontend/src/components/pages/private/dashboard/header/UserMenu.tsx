@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuthContext } from '@/contexts/AuthContext';
-import { usePanel } from '@/hooks/usePanel';
+import { usePanel } from '@/hooks/ui/usePanel';
 import { getInitials } from '@/lib/format';
 
 export function UserMenu() {

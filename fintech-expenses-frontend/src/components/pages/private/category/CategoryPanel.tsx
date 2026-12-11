@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { FormPanel } from '@/components/shared/FormPanel';
-import { Input } from '@/components/shared/Input';
-import { useCategoryActions } from '@/hooks/useCategories';
+import { FormPanel } from '@/components/shared/form/FormPanel';
+import { Input } from '@/components/shared/form/Input';
+import { useCategoryActions } from '@/hooks/data/useCategories';
 import type { Category } from '@/interfaces/category';
 import { getApiError } from '@/lib/errors/errorMessages';
 import { showFormErrors } from '@/lib/errors/formErrors';

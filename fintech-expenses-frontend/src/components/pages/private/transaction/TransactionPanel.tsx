@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { TransactionFields } from '@/components/pages/private/transaction/TransactionFields';
-import { FormPanel } from '@/components/shared/FormPanel';
-import { useTransactionActions } from '@/hooks/useTransactions';
+import { FormPanel } from '@/components/shared/form/FormPanel';
+import { useTransactionActions } from '@/hooks/data/useTransactions';
 import type { Transaction } from '@/interfaces/transaction';
 import { getToday } from '@/lib/date';
 import { showFormErrors } from '@/lib/errors/formErrors';

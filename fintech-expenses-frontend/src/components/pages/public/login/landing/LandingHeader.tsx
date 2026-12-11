@@ -1,8 +1,8 @@
 import { cn } from 'cn';
 import * as m from 'motion/react-m';
 import { TeckWordmark } from '@/components/shared/TeckWordmark';
-import type { AuthStage } from '@/hooks/useAuthStage';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthStage } from '@/hooks/ui/useAuthStage';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 import { morph } from '@/lib/motion';
 
 export function LandingHeader({ stage }: { stage: AuthStage }) {

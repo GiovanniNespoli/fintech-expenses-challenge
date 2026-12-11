@@ -3,10 +3,10 @@ import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCar
 import { PeriodTotalCard } from '@/components/pages/private/dashboard/summary/PeriodTotalCard';
 import { TransactionPanel } from '@/components/pages/private/transaction/TransactionPanel';
 import { CreateButton } from '@/components/shared/CreateButton';
-import { QueryError } from '@/components/shared/QueryError';
+import { QueryError } from '@/components/shared/feedback/QueryError';
 import { Stat } from '@/components/shared/Stat';
-import { useDashboard } from '@/hooks/useDashboard';
-import { usePanel } from '@/hooks/usePanel';
+import { useDashboard } from '@/hooks/data/useDashboard';
+import { usePanel } from '@/hooks/ui/usePanel';
 import { formatCurrency } from '@/lib/format';
 
 export function SummaryCards() {

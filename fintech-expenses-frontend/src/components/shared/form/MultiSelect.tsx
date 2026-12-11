@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { cn } from 'cn';
 import { ChevronDownIcon } from 'lucide-react';
-import { Field } from '@/components/shared/Field';
+import { Field } from '@/components/shared/form/Field';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

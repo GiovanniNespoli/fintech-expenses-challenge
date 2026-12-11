@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { AuthForm } from '@/components/pages/public/login/access/AuthForm';
-import { Input } from '@/components/shared/Input';
+import { Input } from '@/components/shared/form/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { showFormErrors } from '@/lib/errors/formErrors';
 import { loginSchema, type LoginValues } from '@/schemas/auth';

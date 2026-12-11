@@ -1,5 +1,5 @@
 import type { ReactNode, SubmitEvent } from 'react';
-import { FormAlert } from '@/components/shared/FormAlert';
+import { FormAlert } from '@/components/shared/form/FormAlert';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 interface FormPanelProps {
   open: boolean;

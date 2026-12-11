@@ -1,12 +1,12 @@
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { CategoryPanel } from '@/components/pages/private/category/CategoryPanel';
-import { DatePicker } from '@/components/shared/DatePicker';
-import { Input } from '@/components/shared/Input';
-import { SegmentedControl } from '@/components/shared/SegmentedControl';
-import { Select } from '@/components/shared/Select';
+import { DatePicker } from '@/components/shared/form/DatePicker';
+import { Input } from '@/components/shared/form/Input';
+import { SegmentedControl } from '@/components/shared/form/SegmentedControl';
+import { Select } from '@/components/shared/form/Select';
 import { Button } from '@/components/ui/button';
-import { useCategoryOptions } from '@/hooks/useCategories';
-import { usePanel } from '@/hooks/usePanel';
+import { useCategoryOptions } from '@/hooks/data/useCategories';
+import { usePanel } from '@/hooks/ui/usePanel';
 import { type Transaction, TRANSACTION_LABEL } from '@/interfaces/transaction';
 import type {
   TransactionBody,

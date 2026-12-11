@@ -1,9 +1,9 @@
 import { CreateButton } from '@/components/shared/CreateButton';
-import { MultiSelect } from '@/components/shared/MultiSelect';
-import { SearchInput } from '@/components/shared/SearchInput';
-import { SegmentedControl } from '@/components/shared/SegmentedControl';
-import { useCategoryOptions } from '@/hooks/useCategories';
-import { useDashboardFilters } from '@/hooks/useDashboard';
+import { MultiSelect } from '@/components/shared/form/MultiSelect';
+import { SearchInput } from '@/components/shared/form/SearchInput';
+import { SegmentedControl } from '@/components/shared/form/SegmentedControl';
+import { useCategoryOptions } from '@/hooks/data/useCategories';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
 import { TRANSACTION_LABEL } from '@/interfaces/transaction';
 
 const TYPES = [

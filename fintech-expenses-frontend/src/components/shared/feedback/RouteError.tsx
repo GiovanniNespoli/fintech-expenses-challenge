@@ -1,4 +1,4 @@
-import { StatusPage } from '@/components/shared/StatusPage';
+import { StatusPage } from '@/components/shared/feedback/StatusPage';
 
 export function RouteError() {
   return (

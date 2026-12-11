@@ -2,9 +2,9 @@ import { cn } from 'cn';
 import { ChartHeading } from '@/components/pages/private/dashboard/charts/ChartHeading';
 import { Donut } from '@/components/pages/private/dashboard/charts/Donut';
 import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCard';
-import { QueryError } from '@/components/shared/QueryError';
+import { QueryError } from '@/components/shared/feedback/QueryError';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useDashboard, useDashboardFilters } from '@/hooks/useDashboard';
+import { useDashboard, useDashboardFilters } from '@/hooks/data/useDashboard';
 import { formatCurrency, formatMonth } from '@/lib/format';
 
 const COLORS = [

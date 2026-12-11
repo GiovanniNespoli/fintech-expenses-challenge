@@ -1,12 +1,12 @@
 import { CategoryPanel } from '@/components/pages/private/category/CategoryPanel';
 import { CreateButton } from '@/components/shared/CreateButton';
-import type { DataListItem } from '@/components/shared/DataList';
-import type { DataColumn } from '@/components/shared/DataTable';
-import { RecordsView } from '@/components/shared/RecordsView';
-import { SearchInput } from '@/components/shared/SearchInput';
-import { useCategories, useCategoryActions } from '@/hooks/useCategories';
-import { useDashboardFilters } from '@/hooks/useDashboard';
-import { usePanel } from '@/hooks/usePanel';
+import type { DataListItem } from '@/components/shared/records/DataList';
+import type { DataColumn } from '@/components/shared/records/DataTable';
+import { RecordsView } from '@/components/shared/records/RecordsView';
+import { SearchInput } from '@/components/shared/form/SearchInput';
+import { useCategories, useCategoryActions } from '@/hooks/data/useCategories';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
+import { usePanel } from '@/hooks/ui/usePanel';
 import type { Category } from '@/interfaces/category';
 import { formatCount } from '@/lib/format';
 

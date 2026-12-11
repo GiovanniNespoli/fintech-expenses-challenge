@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { AuthForm } from '@/components/pages/public/login/access/AuthForm';
 import type { AuthEmailProps } from '@/components/pages/public/login/access/LoginForm';
-import { Input } from '@/components/shared/Input';
+import { Input } from '@/components/shared/form/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { getApiError } from '@/lib/errors/errorMessages';
 import { showFormErrors } from '@/lib/errors/formErrors';

@@ -1,7 +1,7 @@
 import { DashboardCard } from '@/components/pages/private/dashboard/DashboardCard';
 import { Stat } from '@/components/shared/Stat';
 import { Button } from '@/components/ui/button';
-import { useDashboardFilters } from '@/hooks/useDashboard';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
 import {
   TRANSACTION_LABEL,
   type TransactionType,

@@ -7,8 +7,8 @@ import { LoginForm } from '@/components/pages/public/login/access/LoginForm';
 import { RegisterForm } from '@/components/pages/public/login/access/RegisterForm';
 import { TeckWordmark } from '@/components/shared/TeckWordmark';
 import { Button } from '@/components/ui/button';
-import type { AuthMode } from '@/hooks/useAuthStage';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthMode } from '@/hooks/ui/useAuthStage';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 import { fade, resize } from '@/lib/motion';
 
 const COPY = {

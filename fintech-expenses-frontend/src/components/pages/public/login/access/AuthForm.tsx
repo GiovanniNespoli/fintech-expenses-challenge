@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { FormAlert } from '@/components/shared/FormAlert';
+import { FormAlert } from '@/components/shared/form/FormAlert';
 import { Button } from '@/components/ui/button';
 
 interface AuthFormProps {

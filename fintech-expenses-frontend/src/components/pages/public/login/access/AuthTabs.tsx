@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import type { AuthMode } from '@/hooks/useAuthStage';
+import type { AuthMode } from '@/hooks/ui/useAuthStage';
 
 const TABS = [
   { id: 'login', to: '/login', label: 'Entrar' },

@@ -53,11 +53,16 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
     components/
       ui/               # shadcn
       shared/           # composições nossas, usadas em mais de um lugar
+        form/           # campos e painel de formulário
+        records/        # listagens: tabela, lista, paginação, vazio
+        feedback/       # diálogos, erros e telas de status
       pages/            # responsabilidades e integrações de cada parte da tela
         public/login/   # landing/ (textos), orbit/ (o que gira), access/ (painel e formulários)
         private/        # dashboard/, transaction/, category/, profile/
     contexts/           # AuthContext (contexto e useAuthContext) e AuthProvider
-    hooks/              # um arquivo por recurso: useAuth, useCategories, useTransactions, useDashboard e useSubmit
+    hooks/
+      data/             # um arquivo por recurso: useAuth, useCategories, useTransactions, useDashboard e useSubmit
+      ui/               # comportamento de tela: usePanel, useMediaQuery, usePageClamp...
     interfaces/         # contrato da API e domínio
     schemas/            # schemas Zod dos formulários
     routes/             # definição de rotas, ProtectedRoute e PublicRoute
@@ -68,7 +73,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 - Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; os arquivos de `ui/` mantêm o nome do shadcn.
 - **`ui/` ou `shared/` (decisão):** `ui/` tem a peça única do shadcn, **editada direto** com o estilo do Figma. `shared/` tem o que junta peças ou acrescenta comportamento. Não crie wrapper só para trocar estilo.
   - `ui/`: `Button`, `Badge`, `Tabs`, `Table`, `DropdownMenu`, `Avatar`, `Skeleton`, `Toaster`.
-  - `shared/`: `Input`, `Select` e `DatePicker` (com rótulo e erro), `SegmentedControl`, `FormPanel`, `ConfirmDialog`, `Pagination`, `CreateButton`, `StatusPage` e `RecordsView`. As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
+  - `shared/`, em três pastas: `form/` (`Input`, `Select` e `DatePicker` com rótulo e erro, `SegmentedControl`, `FormPanel`...), `records/` (`RecordsView`, `DataTable`, `DataList`, `Pagination`...) e `feedback/` (`ConfirmDialog`, `QueryError`, `StatusPage`...). Peças sem grupo ficam na raiz (`Stat`, `CreateButton`, `TeckWordmark`). As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
   - **Listagens (decisão):** toda aba usa `RecordsView`, que escolhe entre `DataTable` (a partir de 640px) e `DataList` e cuida de estado vazio, paginação e confirmação de exclusão. A aba só informa colunas, textos, filtros e o painel.
   - Botão em envio usa `isPending` do `Button` (loader e bloqueio); não monte o loader à mão.
   - Depois de um `shadcn add`, ajuste o componente ao tema e apague as classes `dark:`. Não rode com `--overwrite`: apagaria o nosso estilo.
@@ -79,13 +84,13 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   createCategory(body);
   createCategory(body, { onSuccess: closePanel }); // quando a tela precisa reagir
   ```
-  - **Gravações usam `useSubmit`** (`hooks/useSubmit.ts`): ignora o envio se já houver um em andamento e mostra toast em rede e 5xx. Passando `clientErrors`, o 4xx também vira toast (é o caso do excluir, que não tem formulário).
+  - **Gravações usam `useSubmit`** (`hooks/data/useSubmit.ts`): ignora o envio se já houver um em andamento e mostra toast em rede e 5xx. Passando `clientErrors`, o 4xx também vira toast (é o caso do excluir, que não tem formulário).
   - **Depois de gravar**, a transação atualiza transações, dashboard e categorias (a contagem muda); criar categoria atualiza só as categorias; editar ou excluir categoria atualiza as três. Um 404 também atualiza as listas.
   - **Listas e dashboard** usam `keepPreviousData`: ao trocar período, filtro ou página, os dados antigos ficam esmaecidos até os novos chegarem. Use `getQueryState` (`lib/api/queryState.ts`) para devolver `isLoading`, `isError`, `isUpdating` e `retry`.
-- **Filtros na URL:** `useDashboardFilters` (em `hooks/useDashboard.ts`) guarda período, aba, tipo, categorias, busca e página, e sempre devolve as duas datas do mês. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. Valores que a API recusaria (id que não é UUID, página inválida, busca vazia ou acima de 100 caracteres) são descartados. A busca espera 300 ms sem digitação, e uma página além da última volta para a última (`usePageClamp`).
+- **Filtros na URL:** `useDashboardFilters` (em `hooks/data/useDashboard.ts`) guarda período, aba, tipo, categorias, busca e página, e sempre devolve as duas datas do mês. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. Valores que a API recusaria (id que não é UUID, página inválida, busca vazia ou acima de 100 caracteres) são descartados. A busca espera 300 ms sem digitação, e uma página além da última volta para a última (`usePageClamp`).
 - **Formulários dos painéis (decisão):** React Hook Form + Zod, como no login. Cada painel é remontado a cada abertura (`<Painel key={panel.key} />`, com `key` do `usePanel`), então nunca traz restos da edição anterior. O `FormPanel` trava os campos e não fecha durante o envio, e mostra o erro geral acima dos botões. O valor aceita `1.234,56` (`parseAmount`) e vai como número. **React Compiler:** o objeto do `useForm` não muda de referência, então um filho que lê `formState.errors` não atualiza; passe as mensagens como texto.
 - **Perfil:** só nome e e-mail. A API não tem troca de senha.
-- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthProvider.tsx`). As telas usam `useAuthContext()` (`contexts/AuthContext.ts`). O token fica no `localStorage` (risco de XSS registrado no README) e só `lib/api/session.ts` mexe nele: toda troca de token limpa o cache do React Query e avisa o React, inclusive entre abas. O redirecionamento é da `ProtectedRoute` e da `PublicRoute`, nunca do interceptor.
+- **Autenticação (decisão):** a lógica fica em `hooks/data/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthProvider.tsx`). As telas usam `useAuthContext()` (`contexts/AuthContext.ts`). O token fica no `localStorage` (risco de XSS registrado no README) e só `lib/api/session.ts` mexe nele: toda troca de token limpa o cache do React Query e avisa o React, inclusive entre abas. O redirecionamento é da `ProtectedRoute` e da `PublicRoute`, nunca do interceptor.
 - **Erros de formulário (decisão):** erro 4xx aparece no formulário, com `showFormErrors` de `lib/errors/formErrors.ts` (no campo citado em `details` ou num alerta acima do botão). Rede e 5xx viram toast, no hook. Desabilitar o botão não basta contra envio duplo, porque a validação é assíncrona: o hook ignora o envio se já houver um em andamento (`isMutating`).
 - **Cada componente controla o painel que ele mesmo abre.** Criar e editar usam o mesmo componente (`<TransactionPanel transaction={...} />`).
 - Use `interface`/`type` para modelar o domínio, não só para calar o compilador. Generics, `as const` e utility types (`Pick`, `Omit`, `Partial`) quando fizerem sentido. Prefira objeto `as const` a `enum` (mesmo padrão do backend).
@@ -95,7 +100,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 - Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) estão em `src/index.css`. Use sempre os tokens (`text-income`, `border-border-strong`), nunca a cor direta.
 - Raio de 2px em controles e 4px no que flutua; cards e tabelas sem raio. Sombra (`shadow-popover`, `shadow-modal`) só no que flutua. Utilitários próprios: `focus-ring` e `eyebrow` (já inclui a cor).
 - **Animação suave em todo componente (decisão).** Hover de botão: leve aumento de escala, já no `Button`. Todo modal entra e sai com wipe: classe `wipe` (painel lateral e diálogo) ou `wipe wipe-fast` (menu, select e calendário). Curvas: `ease-smooth` no hover e `ease-wipe` no wipe. Com `prefers-reduced-motion`, o wipe vira fade e a escala some.
-- Campo de data é o `DatePicker` de `shared/` (`Calendar` + `Popover` do shadcn), nunca `<input type="date">` (decisão). Recebe e devolve `YYYY-MM-DD` e mostra `dd/mm/aaaa`.
+- Campo de data é o `DatePicker` de `shared/form/` (`Calendar` + `Popover` do shadcn), nunca `<input type="date">` (decisão). Recebe e devolve `YYYY-MM-DD` e mostra `dd/mm/aaaa`.
 - Fontes: **Instrument Serif** (Google Fonts) nos títulos e **Satoshi** (CSS do Fontshare) no texto. Carregue por CSS; não commite arquivos de fonte.
 - Logo e loader em SVG + CSS da marca Teck (componentes `TeckWordmark`/`TeckLoader`).
 - Nada de design system elaborado nem gráficos complexos (o enunciado diz que não é necessário).

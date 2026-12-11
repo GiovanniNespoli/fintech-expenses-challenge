@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { DataList, type DataListItem } from '@/components/shared/DataList';
-import { type DataColumn, DataTable } from '@/components/shared/DataTable';
-import { EmptyRecords } from '@/components/shared/EmptyRecords';
-import { Pagination } from '@/components/shared/Pagination';
-import { QueryError } from '@/components/shared/QueryError';
-import { RecordsSkeleton } from '@/components/shared/RecordsSkeleton';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import type { Panel } from '@/hooks/usePanel';
-import { usePageClamp } from '@/hooks/usePageClamp';
+import { ConfirmDialog } from '@/components/shared/feedback/ConfirmDialog';
+import {
+  DataList,
+  type DataListItem,
+} from '@/components/shared/records/DataList';
+import {
+  type DataColumn,
+  DataTable,
+} from '@/components/shared/records/DataTable';
+import { EmptyRecords } from '@/components/shared/records/EmptyRecords';
+import { Pagination } from '@/components/shared/records/Pagination';
+import { QueryError } from '@/components/shared/feedback/QueryError';
+import { RecordsSkeleton } from '@/components/shared/records/RecordsSkeleton';
+import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
+import type { Panel } from '@/hooks/ui/usePanel';
+import { usePageClamp } from '@/hooks/ui/usePageClamp';
 import type { Paginated } from '@/interfaces/api';
 
 interface RemoveOptions {

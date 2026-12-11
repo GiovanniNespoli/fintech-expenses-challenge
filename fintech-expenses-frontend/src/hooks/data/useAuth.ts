@@ -11,7 +11,7 @@ import {
   startSession,
   subscribeToSession,
 } from '@/lib/api/session';
-import { useSubmit } from '@/hooks/useSubmit';
+import { useSubmit } from '@/hooks/data/useSubmit';
 import type { LoginValues, RegisterValues } from '@/schemas/auth';
 import type { ProfileValues } from '@/schemas/profile';
 
