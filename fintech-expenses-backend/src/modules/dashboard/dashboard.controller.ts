@@ -10,6 +10,8 @@ import { DashboardService } from './dashboard.service.js';
 import { DashboardQueryDto } from './dto/dashboard-query.dto.js';
 import { DashboardResponseDto } from './dto/dashboard-response.dto.js';
 import { ExpensesByCategoryResponseDto } from './dto/expenses-by-category-response.dto.js';
+import { MonthlyQueryDto } from './dto/monthly-query.dto.js';
+import { MonthlySummaryDto } from './dto/monthly-summary.dto.js';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth()
@@ -45,5 +47,20 @@ export class DashboardController {
     @Query() query: DashboardQueryDto,
   ): Promise<ExpensesByCategoryResponseDto> {
     return this.dashboardService.getExpensesByCategory(user.id, query);
+  }
+
+  @ApiOperation({
+    summary: 'Entradas e saídas dos últimos meses',
+    description:
+      'Do mês mais antigo ao corrente (America/Sao_Paulo), com zeros nos meses sem transações. Não depende do período do dashboard.',
+  })
+  @ApiDataResponse(MonthlySummaryDto, { isArray: true })
+  @ApiErrorResponses(400)
+  @Get('monthly')
+  getMonthly(
+    @CurrentUser() user: UserResponseDto,
+    @Query() query: MonthlyQueryDto,
+  ): Promise<MonthlySummaryDto[]> {
+    return this.dashboardService.getMonthly(user.id, query);
   }
 }

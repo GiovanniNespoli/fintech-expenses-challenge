@@ -8,6 +8,8 @@ import type {
   TopExpenseCategoryDto,
 } from './dto/dashboard-response.dto.js';
 import type { ExpensesByCategoryResponseDto } from './dto/expenses-by-category-response.dto.js';
+import { MonthlyQueryDto } from './dto/monthly-query.dto.js';
+import type { MonthlySummaryDto } from './dto/monthly-summary.dto.js';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 const TOP_CATEGORIES = 3;
@@ -15,6 +17,12 @@ const TOP_CATEGORIES = 3;
 interface Period {
   startDate: string;
   endDate: string;
+}
+
+interface MonthRow {
+  month: string;
+  income: Prisma.Decimal;
+  expense: Prisma.Decimal;
 }
 
 interface TypeTotal {
@@ -42,6 +50,11 @@ function resolvePeriod({ startDate, endDate }: DashboardQueryDto): Period {
   return startDate && endDate
     ? { startDate, endDate }
     : currentMonth(new Date());
+}
+
+function firstMonth(lastMonth: string, months: number): string {
+  const [year, month] = lastMonth.split('-').map(Number);
+  return new Date(Date.UTC(year, month - months, 1)).toISOString().slice(0, 10);
 }
 
 function dateRange({ startDate, endDate }: Period) {
@@ -100,6 +113,34 @@ export class DashboardService {
       period,
       categories: await this.expensesByCategory(userId, period),
     };
+  }
+
+  async getMonthly(
+    userId: string,
+    { months }: MonthlyQueryDto,
+  ): Promise<MonthlySummaryDto[]> {
+    const last = currentMonth(new Date()).startDate;
+    const first = firstMonth(last, months);
+
+    // The user filter stays in the JOIN: in a WHERE it would drop the empty months
+    const rows = await this.prisma.$queryRaw<MonthRow[]>`
+      SELECT to_char(m.month, 'YYYY-MM') AS month,
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'INCOME'), 0) AS income,
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'EXPENSE'), 0) AS expense
+      FROM generate_series(${first}::timestamp, ${last}::timestamp, interval '1 month') AS m(month)
+      LEFT JOIN transactions t
+        ON t.user_id = ${userId}::uuid
+       AND t.date >= m.month
+       AND t.date < m.month + interval '1 month'
+      GROUP BY m.month
+      ORDER BY m.month`;
+
+    return rows.map(({ month, income, expense }) => ({
+      month,
+      income: income.toFixed(2),
+      expense: expense.toFixed(2),
+      isCurrent: last.startsWith(month),
+    }));
   }
 
   private async expensesByCategory(
