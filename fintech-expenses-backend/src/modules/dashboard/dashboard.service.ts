@@ -5,7 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { DashboardQueryDto } from './dto/dashboard-query.dto.js';
 import type {
   DashboardResponseDto,
-  TopExpenseCategoryDto,
+  ExpenseCategoryDto,
 } from './dto/dashboard-response.dto.js';
 import type { ExpensesByCategoryResponseDto } from './dto/expenses-by-category-response.dto.js';
 import { MonthlyQueryDto } from './dto/monthly-query.dto.js';
@@ -28,6 +28,7 @@ interface MonthRow {
 interface TypeTotal {
   type: TransactionType;
   _sum: { amount: Prisma.Decimal | null };
+  _count?: { _all: number };
 }
 
 function currentMonth(now: Date): Period {
@@ -67,6 +68,15 @@ function sumOf(rows: TypeTotal[], type: TransactionType): Prisma.Decimal {
   );
 }
 
+function countOf(rows: TypeTotal[], type: TransactionType): number {
+  return rows.find((row) => row.type === type)?._count?._all ?? 0;
+}
+
+function percentOf(part: Prisma.Decimal, total: Prisma.Decimal): number {
+  if (total.isZero()) return 0;
+  return part.div(total).mul(100).toDecimalPlaces(0).toNumber();
+}
+
 @Injectable()
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
@@ -87,6 +97,7 @@ export class DashboardService {
         by: ['type'],
         where: { userId, date: dateRange(period) },
         _sum: { amount: true },
+        _count: { _all: true },
       }),
       this.expensesByCategory(userId, period, TOP_CATEGORIES),
     ]);
@@ -95,12 +106,28 @@ export class DashboardService {
       sumOf(allTime, TransactionType.EXPENSE),
     );
 
+    const expense = sumOf(inPeriod, TransactionType.EXPENSE);
+    const topTotal = topExpenseCategories.reduce(
+      (sum, { total }) => sum.plus(total),
+      new Prisma.Decimal(0),
+    );
+
     return {
       period,
       balance: balance.toFixed(2),
       income: sumOf(inPeriod, TransactionType.INCOME).toFixed(2),
-      expense: sumOf(inPeriod, TransactionType.EXPENSE).toFixed(2),
-      topExpenseCategories,
+      incomeCount: countOf(inPeriod, TransactionType.INCOME),
+      expense: expense.toFixed(2),
+      expenseCount: countOf(inPeriod, TransactionType.EXPENSE),
+      topExpenseShare: percentOf(topTotal, expense),
+      topExpenseCategories: topExpenseCategories.map(
+        ({ categoryId, name, total }) => ({
+          categoryId,
+          name,
+          total,
+          share: percentOf(new Prisma.Decimal(total), expense),
+        }),
+      ),
     };
   }
 
@@ -147,7 +174,7 @@ export class DashboardService {
     userId: string,
     period: Period,
     take?: number,
-  ): Promise<TopExpenseCategoryDto[]> {
+  ): Promise<ExpenseCategoryDto[]> {
     const rows = await this.prisma.transaction.groupBy({
       by: ['categoryId'],
       where: { userId, type: TransactionType.EXPENSE, date: dateRange(period) },

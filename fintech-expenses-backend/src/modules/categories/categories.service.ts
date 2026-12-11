@@ -7,11 +7,19 @@ import { translatePrismaError } from '../../common/errors/prisma-error.js';
 import { ListQueryDto } from '../../common/pagination/list-query.dto.js';
 import { Paginated } from '../../common/pagination/paginated.js';
 import { containsText } from '../../common/pagination/search-filter.js';
-import type { Category, Prisma } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CategoryResponseDto } from './dto/category-response.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+
+const CATEGORY_INCLUDE = {
+  _count: { select: { transactions: true } },
+} satisfies Prisma.CategoryInclude;
+
+type CategoryWithCount = Prisma.CategoryGetPayload<{
+  include: typeof CATEGORY_INCLUDE;
+}>;
 
 const CATEGORY_ERRORS = {
   P2002: () => new ConflictException('Category name already in use'),
@@ -23,11 +31,12 @@ const CATEGORY_ERRORS = {
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private toResponse(category: Category): CategoryResponseDto {
+  private toResponse(category: CategoryWithCount): CategoryResponseDto {
     return {
       id: category.id,
       name: category.name,
       description: category.description,
+      transactionCount: category._count.transactions,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
     };
@@ -40,6 +49,7 @@ export class CategoriesService {
     try {
       const category = await this.prisma.category.create({
         data: { name: dto.name, description: dto.description ?? null, userId },
+        include: CATEGORY_INCLUDE,
       });
       return this.toResponse(category);
     } catch (error) {
@@ -58,6 +68,7 @@ export class CategoriesService {
     const [items, total] = await Promise.all([
       this.prisma.category.findMany({
         where,
+        include: CATEGORY_INCLUDE,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
@@ -74,6 +85,7 @@ export class CategoriesService {
   async findOne(userId: string, id: string): Promise<CategoryResponseDto> {
     const category = await this.prisma.category.findFirst({
       where: { id, userId },
+      include: CATEGORY_INCLUDE,
     });
     if (!category) throw new NotFoundException('Category not found');
     return this.toResponse(category);
@@ -91,6 +103,7 @@ export class CategoriesService {
       const category = await this.prisma.category.update({
         where: { id, userId },
         data,
+        include: CATEGORY_INCLUDE,
       });
       return this.toResponse(category);
     } catch (error) {
