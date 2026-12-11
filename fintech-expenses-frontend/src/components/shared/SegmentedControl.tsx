@@ -2,7 +2,6 @@ import { cn } from 'cn';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 interface SegmentedControlProps<T extends string> {
-  /** Nome do grupo. Fica visível, a menos que `hideLabel` seja usado. */
   label: string;
   hideLabel?: boolean;
   options: readonly { value: T; label: string }[];
@@ -22,7 +21,6 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   function handleChange(next: string) {
-    // Clicar na opção ativa devolve '': sempre deve haver uma marcada.
     const option = options.find((item) => item.value === next);
     if (option) onChange(option.value);
   }

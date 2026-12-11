@@ -2,13 +2,10 @@ import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import { Label } from '@/components/ui/label';
 
-/** Props que todo campo de formulário aceita. */
 export interface FieldProps {
   label: string;
-  /** Esconde o rótulo na tela, mas o mantém para leitores de tela. */
   hideLabel?: boolean;
   error?: string;
-  /** Aplicado em volta do campo: use para largura e posição. */
   className?: string;
 }
 

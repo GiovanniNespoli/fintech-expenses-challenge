@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/select';
 
 interface SelectOption {
-  /** Não pode ser vazio: para "Todas", use um valor como `all`. */
   value: string;
   label: string;
 }
@@ -25,7 +24,6 @@ interface SelectProps extends FieldProps {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** No React Hook Form, use com `Controller` e espalhe o `field`. */
 export function Select({
   label,
   hideLabel,
