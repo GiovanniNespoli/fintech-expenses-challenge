@@ -79,3 +79,16 @@ export function parseAmount(text: string) {
 
   return /^\d+(\.\d{1,2})?$/.test(normalized) ? Number(normalized) : NaN;
 }
+
+const decimal = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const MAX_AMOUNT_DIGITS = 12;
+
+export function maskAmount(text: string) {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '');
+  if (digits === '') return '';
+  return decimal.format(Number(digits.slice(0, MAX_AMOUNT_DIGITS)) / 100);
+}

@@ -5,6 +5,7 @@ import { FormPanel } from '@/components/shared/form/FormPanel';
 import { useTransactionActions } from '@/hooks/data/useTransactions';
 import type { Transaction } from '@/interfaces/transaction';
 import { getToday } from '@/lib/date';
+import { maskAmount } from '@/lib/format';
 import { showFormErrors } from '@/lib/errors/formErrors';
 import {
   type TransactionBody,
@@ -32,7 +33,7 @@ export function TransactionPanel({
     defaultValues: {
       type: transaction?.type ?? 'EXPENSE',
       description: transaction?.description ?? '',
-      amount: transaction?.amount.replace('.', ',') ?? '',
+      amount: maskAmount(transaction?.amount ?? ''),
       date: transaction?.date ?? getToday(),
       categoryId: transaction?.category.id ?? '',
     },

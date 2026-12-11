@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useCategoryOptions } from '@/hooks/data/useCategories';
 import { usePanel } from '@/hooks/ui/usePanel';
 import { type Transaction, TRANSACTION_LABEL } from '@/interfaces/transaction';
+import { maskAmount } from '@/lib/format';
 import type {
   TransactionBody,
   TransactionFormValues,
@@ -61,8 +62,9 @@ export function TransactionFields({
       <div className="grid grid-cols-2 gap-4">
         <Input
           label="Valor (R$)"
-          inputMode="decimal"
+          inputMode="numeric"
           placeholder="0,00"
+          mask={maskAmount}
           error={messages.amount}
           {...register('amount')}
         />

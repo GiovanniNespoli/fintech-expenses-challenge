@@ -34,9 +34,6 @@ export function MonthlyBars({ months }: { months: MonthlySummary[] }) {
       <div className="flex items-center gap-4 text-xs md:gap-5 md:text-[13px]">
         <LegendItem className="bg-income" label="Entradas" />
         <LegendItem className="bg-expense" label="Saídas" />
-        <span className="text-xs text-muted-foreground max-md:hidden">
-          Meses anteriores em tom claro
-        </span>
       </div>
       <div className="relative h-52.5 md:h-69">
         <div className="absolute inset-x-0 top-7.5 bottom-7.5 left-9 md:top-15 md:bottom-9 md:left-15">

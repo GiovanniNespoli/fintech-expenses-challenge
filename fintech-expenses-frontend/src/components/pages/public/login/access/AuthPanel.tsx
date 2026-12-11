@@ -16,15 +16,11 @@ const COPY = {
     title: 'Bem-vindo de volta.',
     description:
       'Entre com seu e-mail e senha para ver o saldo e as transações da sua conta.',
-    help: 'Não tem conta? Use a aba Criar conta',
-    helpDetail: ': nome, e-mail e senha',
   },
   register: {
     title: 'Crie sua conta.',
     description:
       'Informe nome, e-mail e senha para começar a registrar suas transações.',
-    help: 'Já tem conta? Use a aba Entrar',
-    helpDetail: '',
   },
 } as const;
 
@@ -41,7 +37,7 @@ interface AuthPanelProps {
 export function AuthPanel({ mode, onDragStart }: AuthPanelProps) {
   const [email, setEmail] = useState('');
   const delays = useMotionDelays();
-  const { title, description, help, helpDetail } = COPY[mode];
+  const { title, description } = COPY[mode];
   const Form = mode === 'login' ? LoginForm : RegisterForm;
 
   return (
@@ -117,10 +113,11 @@ export function AuthPanel({ mode, onDragStart }: AuthPanelProps) {
             className="flex flex-col gap-4.5 max-md:items-center md:gap-5"
           >
             <Form email={email} onEmailChange={setEmail} />
-            <p className="text-xs text-muted-foreground">
-              {help}
-              <span className="max-md:hidden">{helpDetail}</span>.
-            </p>
+            {mode === 'register' && (
+              <p className="text-xs text-muted-foreground">
+                Já tem conta? Use a aba Entrar.
+              </p>
+            )}
           </Crossfade>
         </m.div>
       </m.div>
