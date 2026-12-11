@@ -35,4 +35,24 @@ describe('validate env', () => {
     const { DATABASE_URL: _, ...env } = validEnv;
     expect(() => validate(env)).toThrow(/DATABASE_URL/);
   });
+
+  it('defaults CORS_ORIGINS to the local frontend', () => {
+    expect(validate(validEnv).CORS_ORIGINS).toBe('http://localhost:5173');
+  });
+
+  it('accepts more than one origin in CORS_ORIGINS', () => {
+    const CORS_ORIGINS = 'http://localhost:5173,https://app.example.com';
+    expect(validate({ ...validEnv, CORS_ORIGINS }).CORS_ORIGINS).toBe(
+      CORS_ORIGINS,
+    );
+  });
+
+  it.each(['*', 'http://localhost:5173/'])(
+    'rejects CORS_ORIGINS "%s"',
+    (CORS_ORIGINS) => {
+      expect(() => validate({ ...validEnv, CORS_ORIGINS })).toThrow(
+        /CORS_ORIGINS/,
+      );
+    },
+  );
 });

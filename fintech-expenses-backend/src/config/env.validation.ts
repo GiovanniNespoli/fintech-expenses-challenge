@@ -25,6 +25,11 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsInt()
   PORT?: number;
+
+  // Comma-separated origins, without a trailing slash (it would never match the Origin header)
+  @IsString()
+  @Matches(/^https?:\/\/[^\s/,]+(,https?:\/\/[^\s/,]+)*$/)
+  CORS_ORIGINS: string = 'http://localhost:5173';
 }
 
 export function validate(
