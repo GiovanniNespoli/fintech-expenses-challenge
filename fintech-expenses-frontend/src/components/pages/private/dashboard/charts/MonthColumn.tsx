@@ -44,13 +44,13 @@ export function MonthColumn({
         height={(Number(income) / max) * 100}
         label={isCurrent ? shortIncome : undefined}
         labelClassName="-translate-x-[calc(50%+4px)]"
-        className={isCurrent ? 'bg-income' : 'bg-income-soft'}
+        className="bg-income"
       />
       <Bar
         height={(Number(expense) / max) * 100}
         label={isCurrent ? shortExpense : undefined}
         labelClassName="-translate-x-[calc(50%-4px)]"
-        className={isCurrent ? 'bg-expense' : 'bg-expense-soft'}
+        className="bg-expense"
       />
       <span
         className={cn(

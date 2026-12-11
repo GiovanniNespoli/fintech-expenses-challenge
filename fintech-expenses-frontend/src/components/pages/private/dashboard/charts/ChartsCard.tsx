@@ -26,17 +26,12 @@ export function ChartsCard() {
   const { month } = useDashboardFilters();
   const monthly = useMonthly();
   const byCategory = useExpensesByCategory(view === 'category');
-  const current = monthly.months?.find(({ isCurrent }) => isCurrent);
 
   const heading =
     view === 'monthly'
       ? {
           title: 'Entradas e saídas',
-          caption: `Últimos ${monthly.months?.length ?? 6} meses${
-            current
-              ? ` · ${formatMonth(current.month, 'name')} em destaque`
-              : ''
-          }`,
+          caption: `Últimos ${monthly.months?.length ?? 6} meses`,
         }
       : {
           title: 'Saídas por categoria',
