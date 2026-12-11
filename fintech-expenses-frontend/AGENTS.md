@@ -1,0 +1,105 @@
+# AGENTS.md
+
+## Desafio técnico: práticas obrigatórias deste projeto
+
+Este frontend é a interface de um desafio técnico (MVP de controle de movimentações financeiras por categoria, NestJS + React, prazo de 3 dias). A API fica em `../fintech-expenses-backend` (veja o `AGENTS.md` de lá). As regras abaixo vêm do enunciado e valem para todo código novo. Onde estiver marcado **(decisão)**, o enunciado não define a regra: siga o que está aqui e registre a escolha no README.
+
+### Stack (versões conferidas em 2026-12-11)
+- **Vite 8 + React 19 + TypeScript 6** em modo `strict` (o enunciado pede React 18+; TS na mesma versão do backend). Não use `any`; se for inevitável, comente o motivo.
+- **Somente function components e hooks.** Nada de class components.
+- **React Compiler** ativado no Vite (decisão): não escreva `useMemo`/`useCallback`/`memo` por padrão. Use só como válvula de escape (por exemplo, referência estável em dependência de `useEffect`). Siga as regras do React (não mutar props/estado no render), senão o compiler ignora o componente.
+- **React Router 8 em modo Data** (`createBrowserRouter` + `RouterProvider`) (decisão). Sem framework mode, sem SSR e **sem `loader`/`action`**: os dados vêm do TanStack Query. Use rotas de layout para proteger as páginas (`ProtectedRoute`, `PublicRoute`) e `errorElement` nas rotas. `RouterProvider` vem de `react-router/dom`.
+- **TanStack Query v5** para todo estado de servidor (cache, loading/erro, paginação, invalidação após mutations). **`AuthContext`** só para a sessão (token e usuário). Sem Zustand, Redux ou outro store (decisão; a justificativa vai no README, como o enunciado pede).
+- **Axios** com uma instância única, `axios` de `@/lib/axios` (`baseURL` de `import.meta.env.VITE_API_URL`), e interceptors: anexa `Authorization: Bearer`, e em 401 limpa a sessão e manda para o login. O 401 só encerra a sessão se a requisição **tinha token**: senha errada no login volta com o mesmo `code` (`UNAUTHORIZED`). O oxlint proíbe importar `axios` da biblioteca fora de `src/lib/`.
+- **React Hook Form + Zod 4** nos formulários; tipos do formulário derivados do schema (`z.infer`).
+- **Tailwind CSS 4** (configuração no CSS com `@theme`, sem `tailwind.config.js`) + **shadcn/ui** com base Radix (só os componentes usados, via `pnpm dlx shadcn@latest add`). Toasts com o componente `sonner` do shadcn: `<Toaster />` de `@/components/ui/sonner` e `toast` de `sonner`. Sem modo escuro e sem `next-themes`.
+- **Motion** (`motion/react`) apenas na tela de início (o botão que vira card, com `layoutId`). O enunciado diz que animações não são necessárias: não espalhe pelo app.
+- **pnpm**, ESM, **oxlint** e Prettier (`singleQuote`, `trailingComma: "all"`), iguais ao backend.
+
+### Contrato com a API
+- Sucesso vem em envelope: `{ data }` e, nas listagens paginadas, `{ data, meta: { page, limit, total, totalPages } }`. Desembrulhe no hook; os componentes recebem o dado já tipado.
+- Erro vem em `{ statusCode, error, code, message, details, path, timestamp }`. **O front mapeia `code` → mensagem em pt-BR** e usa `message` só como fallback. Em `VALIDATION_ERROR`, `details` é uma lista de textos em inglês que começam com o nome do campo (`"amount must be a positive number"`): use o nome do campo para marcar o input certo com `setError` do RHF.
+- Endpoints: `POST /auth/register`, `POST /auth/login` (retornam `{ accessToken, user }`), `GET|PATCH|DELETE /users/me`, CRUD `/categories` (lista sem paginação, ordenada por nome), CRUD `/transactions` (paginado), `GET /dashboard`. A transação traz `category: { id, name }` na resposta e recebe `categoryId` no envio. Swagger em `/docs` e OpenAPI em `/docs-json`.
+- **Tipos da API escritos à mão em `src/interfaces/`** (decisão), espelhando os DTOs de resposta do backend. Não gere tipos a partir do OpenAPI.
+- **Valor monetário** chega como texto com 2 casas (`"150.00"`) e vai como `number` positivo com até 2 casas. O sinal vem do `type` (`INCOME`/`EXPENSE`). Exiba com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`.
+- **Datas** são só `YYYY-MM-DD`, nos dois sentidos. Não use `new Date('YYYY-MM-DD')` para exibir (vira meia-noite UTC e mostra o dia anterior no Brasil): formate a partir da string ou com `timeZone: 'UTC'`.
+- **Filtros:** omita parâmetros vazios (`?type=` dá 400) e envie só os que a API conhece (qualquer outro também dá 400). `limit` máximo 100. No dashboard, mande `startDate` e `endDate` juntos ou nenhum (sem período, a API usa o mês corrente).
+- Recurso de outro usuário volta 404, e excluir categoria com transações volta 409: trate os dois com mensagem clara.
+- **O frontend não calcula indicadores.** Saldo, totais e top 3 vêm prontos do `GET /dashboard`.
+
+### Telas
+São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
+
+- **Home** (`/`, `/login` e `/register`): sem scroll, com um botão central para entrar e cards flutuando em volta (saldo, entradas, saídas, top categorias) com dados de exemplo e frases curtas. O botão se transforma, com animação, no card de login à esquerda, que alterna entre entrar (e-mail e senha) e criar conta (nome, e-mail e senha). No celular, o card abre de baixo para cima. As três URLs usam a mesma `Home`, que continua montada na troca.
+- **Dashboard** (`/dashboard`, a única tela depois do login):
+  - Cabeçalho fixo com o filtro de período, o nome e o avatar, que abre um menu com Configurações e Sair.
+  - Cards de resumo: saldo atual com o botão "Nova transação", total de entradas e total de saídas do período.
+  - Top 3 categorias por saídas.
+  - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações) e paginação. A API devolve a lista de categorias completa: busca e paginação dela são feitas no front.
+- **Formulários** (transação, categoria e perfil) abrem num painel que desliza pela direita, sem rota própria. Clicar no item da tabela abre o painel preenchido, com a opção de excluir.
+- **Período, filtros, aba e página ficam na URL** (`useSearchParams`) (decisão).
+- Feedback visual de erro e de sucesso em toda ação (toast + estados de loading/vazio/erro).
+
+**Segunda etapa** (a API ainda não tem esses dados; exige PR no backend): gráfico de entradas x saídas por mês, gastos por todas as categorias e busca nas transações. Não calcule isso no front.
+
+### Organização e qualidade de código
+- Estrutura:
+  ```
+  src/
+    pages/              # só renderizam: sem hook, estado ou regra
+      public/           # Home
+      private/          # Dashboard
+      NotFound.tsx
+    components/
+      ui/               # shadcn
+      shared/           # usados em mais de um lugar: FormPanel, Pagination, ConfirmDialog, Teck*
+      pages/            # responsabilidades e integrações de cada parte da tela
+        public/home/
+        private/        # dashboard/, transaction/, category/, profile/
+    contexts/           # AuthContext
+    hooks/              # um por recurso: useAuth, useCategories, useTransactions, useDashboard...
+    interfaces/         # contrato da API e domínio
+    schemas/            # schemas Zod dos formulários
+    routes/             # definição de rotas, ProtectedRoute e PublicRoute
+    lib/                # axios, queryClient, queryKeys, errorMessages, format, utils
+  ```
+- Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; `ui/` fica como o shadcn gera.
+- Componente com **mais de ~150 linhas deve ser dividido** (critério citado no enunciado).
+- **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada `api/`, e componente não chama Axios direto. O hook devolve dados e funções prontas:
+  ```ts
+  const { categories, isLoading, createCategory, isCreating } = useCategories();
+  createCategory(body);
+  createCategory(body, { onSuccess: closePanel }); // quando a tela precisa reagir
+  ```
+- **`usePeriod`** guarda o período na URL e sempre devolve as duas datas. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. **`useTransactions`** cuida de tipo, categoria e página.
+- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthContext.tsx`). As telas usam `useAuthContext()`: cada chamada de `useAuth()` criaria uma sessão separada. O token fica no `localStorage` (risco de XSS registrado no README), e o logout limpa o cache do React Query.
+- **Cada componente controla o painel que ele mesmo abre.** Criar e editar usam o mesmo componente (`<TransactionPanel transaction={...} />`).
+- Use `interface`/`type` para modelar o domínio, não só para calar o compilador. Generics, `as const` e utility types (`Pick`, `Omit`, `Partial`) quando fizerem sentido. Prefira objeto `as const` a `enum` (mesmo padrão do backend).
+- Query keys centralizadas em `lib/queryKeys.ts`; invalide as queries afetadas após cada mutation (por exemplo, criar transação invalida transações e dashboard).
+
+### Design
+- Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) viram variáveis no `@theme`.
+- Fontes: **Instrument Serif** (Google Fonts) nos títulos e **Satoshi** (CSS do Fontshare) no texto. Carregue por CSS; não commite arquivos de fonte.
+- Logo e loader em SVG + CSS da marca Teck (componentes `TeckWordmark`/`TeckLoader`).
+- Nada de design system elaborado nem gráficos complexos (o enunciado diz que não é necessário).
+
+### Testes
+- O enunciado não exige testes no frontend. **Não crie testes no front por enquanto** (decisão).
+
+### Evitar over-engineering
+- Sem Redux, Zustand, TanStack Router, Next.js, Storybook, i18n ou camadas genéricas "para o futuro". Hooks bem escritos e componentes pequenos são o que o enunciado espera.
+
+### Fluxo de trabalho (o mesmo do backend)
+- **Uma feature por branch** (`feat/...`, `chore/...`, `fix/...`), com PR para a `main` no GitHub e merge depois de revisado.
+- **Conventional Commits**, descritivos e em progressão lógica (`feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`).
+- Cada escolha técnica relevante vira uma entrada numerada em `doc-decisoes.md` (documento pessoal, fora do git), no formato **Contexto / Decisão / Por quê / Alternativas descartadas**. As decisões que o avaliador precisa ver vão também para o README.
+- Antes de abrir PR: `pnpm lint`, `pnpm build` (que roda o `tsc`) sem erros.
+
+### Entrega
+- Deploy na **Vercel**, com rewrite de todas as rotas para `index.html` (SPA) e `VITE_API_URL` apontando para a API pública. Toda variável nova entra no `.env.example`.
+- O backend precisa liberar CORS para a origem do front (local e Vercel).
+- README do repositório: decisões do front (estado com TanStack Query + Context e o porquê), como rodar o front, variáveis de ambiente e link do deploy.
+
+## React, Vite e bibliotecas
+
+As versões deste projeto podem ser mais novas do que o que você conhece. Antes de usar uma API de que não tem certeza, confira a documentação atual: React (https://react.dev), React Router v8 (https://reactrouter.com), TanStack Query v5 (https://tanstack.com/query/latest), Tailwind v4 (https://tailwindcss.com/docs), shadcn/ui (https://ui.shadcn.com), Zod 4 (https://zod.dev), Motion (https://motion.dev).
