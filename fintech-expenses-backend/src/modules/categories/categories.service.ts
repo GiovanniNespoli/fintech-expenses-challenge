@@ -1,0 +1,89 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { translatePrismaError } from '../../common/errors/prisma-error.js';
+import type { Category, Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { CategoryResponseDto } from './dto/category-response.dto.js';
+import { CreateCategoryDto } from './dto/create-category.dto.js';
+import { UpdateCategoryDto } from './dto/update-category.dto.js';
+
+const CATEGORY_ERRORS = {
+  P2002: () => new ConflictException('Category name already in use'),
+  P2003: () => new ConflictException('Category has transactions'),
+  P2025: () => new NotFoundException('Category not found'),
+};
+
+@Injectable()
+export class CategoriesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private toResponse(category: Category): CategoryResponseDto {
+    return {
+      id: category.id,
+      name: category.name,
+      description: category.description,
+      createdAt: category.createdAt,
+      updatedAt: category.updatedAt,
+    };
+  }
+
+  async create(
+    userId: string,
+    dto: CreateCategoryDto,
+  ): Promise<CategoryResponseDto> {
+    try {
+      const category = await this.prisma.category.create({
+        data: { name: dto.name, description: dto.description ?? null, userId },
+      });
+      return this.toResponse(category);
+    } catch (error) {
+      throw translatePrismaError(error, CATEGORY_ERRORS);
+    }
+  }
+
+  async findAll(userId: string): Promise<CategoryResponseDto[]> {
+    const categories = await this.prisma.category.findMany({
+      where: { userId },
+      orderBy: { name: 'asc' },
+    });
+    return categories.map((category) => this.toResponse(category));
+  }
+
+  async findOne(userId: string, id: string): Promise<CategoryResponseDto> {
+    const category = await this.prisma.category.findFirst({
+      where: { id, userId },
+    });
+    if (!category) throw new NotFoundException('Category not found');
+    return this.toResponse(category);
+  }
+
+  async update(
+    userId: string,
+    id: string,
+    dto: UpdateCategoryDto,
+  ): Promise<CategoryResponseDto> {
+    const data: Prisma.CategoryUpdateInput = {};
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.description !== undefined) data.description = dto.description;
+    try {
+      const category = await this.prisma.category.update({
+        where: { id, userId },
+        data,
+      });
+      return this.toResponse(category);
+    } catch (error) {
+      throw translatePrismaError(error, CATEGORY_ERRORS);
+    }
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    try {
+      await this.prisma.category.delete({ where: { id, userId } });
+    } catch (error) {
+      throw translatePrismaError(error, CATEGORY_ERRORS);
+    }
+  }
+}
