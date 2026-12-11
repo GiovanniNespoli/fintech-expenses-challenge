@@ -46,7 +46,7 @@
       "_type": "request",
       "parentId": "fld_auth",
       "name": "Login (admin)",
-      "description": "Esperado: 200 com `accessToken` e `user`. Copie o `accessToken` para a variável `access_token` do ambiente: as rotas de Users usam ela.",
+      "description": "Esperado: 200 com `{ data: { accessToken, user } }`. Copie o `data.accessToken` para a variável `access_token` do ambiente: as rotas de Users usam ela.",
       "method": "POST",
       "url": "{{ _.base_url }}/auth/login",
       "body": {
@@ -162,7 +162,7 @@
       "_type": "request",
       "parentId": "fld_auth",
       "name": "Cadastrar",
-      "description": "Esperado: 201 com `accessToken` e `user` (e-mail normalizado: trim + minúsculas). Já devolve o token: não precisa fazer login depois.",
+      "description": "Esperado: 201 com `{ data: { accessToken, user } }` (e-mail normalizado: trim + minúsculas). Já devolve o token: não precisa fazer login depois.",
       "method": "POST",
       "url": "{{ _.base_url }}/auth/register",
       "body": {
@@ -259,7 +259,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Meus dados",
-      "description": "Esperado: 200 com os dados do usuário do token, sem passwordHash.",
+      "description": "Esperado: 200 com `{ data }` (dados do usuário do token, sem passwordHash).",
       "method": "GET",
       "url": "{{ _.base_url }}/users/me",
       "body": {},
@@ -328,7 +328,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Atualizar meu nome",
-      "description": "Esperado: 200, com o updatedAt novo.",
+      "description": "Esperado: 200 com `{ data }`, com o updatedAt novo.",
       "method": "PATCH",
       "url": "{{ _.base_url }}/users/me",
       "body": {
@@ -360,7 +360,7 @@
       "_type": "request",
       "parentId": "fld_users",
       "name": "Atualizar meu e-mail (normalização)",
-      "description": "Esperado: 200 com o e-mail salvo como `admin@gmail.com` (trim + minúsculas). Usa o mesmo e-mail para não quebrar o login do admin.",
+      "description": "Esperado: 200 com `{ data }` e o e-mail salvo como `admin@gmail.com` (trim + minúsculas). Usa o mesmo e-mail para não quebrar o login do admin.",
       "method": "PATCH",
       "url": "{{ _.base_url }}/users/me",
       "body": {
