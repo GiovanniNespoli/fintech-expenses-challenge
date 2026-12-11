@@ -20,10 +20,11 @@
       "data": {
         "base_url": "http://localhost:3000",
         "access_token": "",
-        "category_id": ""
+        "category_id": "",
+        "transaction_id": ""
       },
       "dataPropertyOrder": {
-        "&": ["base_url", "access_token", "category_id"]
+        "&": ["base_url", "access_token", "category_id", "transaction_id"]
       },
       "color": null,
       "isPrivate": false,
@@ -843,6 +844,656 @@
         "token": "{{ _.access_token }}"
       },
       "metaSortKey": -968,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_transactions",
+      "_type": "request_group",
+      "parentId": "wrk_fintech_expenses",
+      "name": "Transactions",
+      "description": "Antes: crie uma categoria (pasta Categories) e copie o `data.id` para `category_id`. Rode o \"Criar\" e copie o `data.id` para `transaction_id`. Exige o `access_token` (login).",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 1000
+    },
+    {
+      "_id": "req_tx_create",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar",
+      "description": "Esperado: 201 com `{ data }`: `amount` como texto com 2 casas (`\"150.00\"`), `date` como `YYYY-MM-DD` e `category { id, name }`. Copie `data.id` para `transaction_id`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 150,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1001,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_negative",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: valor negativo",
+      "description": "Esperado: 400 `amount must be a positive number`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": -10,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1002,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_zero",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: valor zero",
+      "description": "Esperado: 400 `amount must be a positive number`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 0,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1003,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_decimals",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: 3 casas decimais",
+      "description": "Esperado: 400 `amount must have at most 2 decimal places`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 10.123,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1004,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_tiny",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: valor minúsculo (1e-7)",
+      "description": "Esperado: 400, nunca 500.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 1e-7,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1005,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_huge",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: valor acima do limite",
+      "description": "Esperado: 400 `amount must not be greater than 9999999999.99`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 10000000000,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1006,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_type",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: tipo inválido",
+      "description": "Esperado: 400 `type must be one of the following values: INCOME, EXPENSE`.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 150,\n  \"type\": \"income\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1007,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_date",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: data inválida",
+      "description": "Esperado: 400 (2026-02-30 não existe).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 150,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-02-30\",\n  \"categoryId\": \"{{ _.category_id }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1008,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_create_foreign_category",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Criar: categoria inexistente ou de outro usuário",
+      "description": "Esperado: 404 `Category not found`. A categoria de outro usuário responde igual.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Almoço\",\n  \"amount\": 150,\n  \"type\": \"EXPENSE\",\n  \"date\": \"2026-12-10\",\n  \"categoryId\": \"00000000-0000-4000-8000-000000000000\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1009,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar",
+      "description": "Esperado: 200 com `{ data: [...], meta: { page, limit, total, totalPages } }`, mais recentes primeiro. Padrão: page 1, limit 10.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1010,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_page",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: paginação",
+      "description": "Esperado: 200 com `meta.page` 2 e `meta.limit` 5. Página além da última devolve `data: []` com o `meta` real.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?page=2&limit=5",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1011,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_type",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: filtro por tipo",
+      "description": "Esperado: 200 só com `INCOME`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?type=INCOME",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1012,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_category",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: filtro por categoria",
+      "description": "Esperado: 200 só com a categoria de `category_id`. Uma categoria de outro usuário devolve lista vazia.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?categoryId={{ _.category_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1013,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_period",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: filtro por período",
+      "description": "Esperado: 200 com o período inclusivo nas duas pontas. Dá para mandar só `startDate` ou só `endDate`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?startDate=2026-12-01&endDate=2026-12-31",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1014,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_period_invalid",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: período invertido",
+      "description": "Esperado: 400 `endDate must not be before startDate`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?startDate=2026-12-10&endDate=2026-12-01",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1015,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_list_limit",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Listar: limit acima do máximo",
+      "description": "Esperado: 400 (máximo 100).",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions?limit=101",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1016,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_get",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Buscar por id",
+      "description": "Esperado: 200 com `{ data }`.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions/{{ _.transaction_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1017,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_get_missing",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Buscar: id inexistente",
+      "description": "Esperado: 404 `Transaction not found` (igual para a transação de outro usuário).",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions/00000000-0000-4000-8000-000000000000",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1018,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_get_invalid",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Buscar: id inválido",
+      "description": "Esperado: 400 (não é UUID).",
+      "method": "GET",
+      "url": "{{ _.base_url }}/transactions/abc",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1019,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_patch",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Editar",
+      "description": "Esperado: 200 com `{ data }`. Só os campos enviados mudam; se mandar `categoryId`, a categoria precisa ser sua.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/transactions/{{ _.transaction_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"amount\": 99.9\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1020,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_patch_null",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Editar: valor null",
+      "description": "Esperado: 400 (campos não aceitam null).",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/transactions/{{ _.transaction_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"amount\": null\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1021,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_tx_delete",
+      "_type": "request",
+      "parentId": "fld_transactions",
+      "name": "Excluir",
+      "description": "Esperado: 204, sem corpo.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/transactions/{{ _.transaction_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": 1022,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cat_delete_in_use",
+      "_type": "request",
+      "parentId": "fld_categories",
+      "name": "Excluir: categoria com transações",
+      "description": "Esperado: 409 `Category has transactions`. Rode antes o \"Criar\" da pasta Transactions, que usa a mesma `category_id`.",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/categories/{{ _.category_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -968.5,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
