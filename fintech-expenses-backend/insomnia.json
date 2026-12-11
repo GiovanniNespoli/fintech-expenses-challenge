@@ -19,14 +19,12 @@
       "name": "Base Environment",
       "data": {
         "base_url": "http://localhost:3000",
-        "user_id": "",
         "access_token": ""
       },
       "dataPropertyOrder": {
         "&": [
           "base_url",
-          "access_token",
-          "user_id"
+          "access_token"
         ]
       },
       "color": null,
@@ -48,7 +46,7 @@
       "_type": "request",
       "parentId": "fld_auth",
       "name": "Login (admin)",
-      "description": "Esperado: 200 com `accessToken` e `user`. Copie o `accessToken` para a variável `access_token` do ambiente e o `user.id` para `user_id`.",
+      "description": "Esperado: 200 com `accessToken` e `user`. Copie o `accessToken` para a variável `access_token` do ambiente: as rotas de Users usam ela.",
       "method": "POST",
       "url": "{{ _.base_url }}/auth/login",
       "body": {
@@ -257,173 +255,13 @@
       "metaSortKey": -1000
     },
     {
-      "_id": "req_create",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Criar usuário",
-      "description": "201, sem passwordHash. Copie o `id` da resposta para a variável `user_id` do ambiente. Será removido na etapa 6: o cadastro passa a ser o `POST /auth/register`.",
-      "method": "POST",
-      "url": "{{ _.base_url }}/users",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ana\",\n  \"email\": \"ana@example.com\",\n  \"password\": \"senha-segura-1\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -999,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_create_dup",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Criar usuário: e-mail duplicado",
-      "description": "Rode depois do 'Criar usuário'. O e-mail é normalizado no DTO (trim + minúsculas) antes da validação, então chega igual ao já cadastrado. Esperado: 409 CONFLICT.",
-      "method": "POST",
-      "url": "{{ _.base_url }}/users",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ana\",\n  \"email\": \" ANA@example.com \",\n  \"password\": \"senha-segura-1\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -998,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_create_empty",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Criar usuário: corpo vazio",
-      "description": "Esperado: 400 VALIDATION_ERROR, com os campos em details.",
-      "method": "POST",
-      "url": "{{ _.base_url }}/users",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -997,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_create_invalid",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Criar usuário: e-mail e senha inválidos",
-      "description": "Esperado: 400 VALIDATION_ERROR.",
-      "method": "POST",
-      "url": "{{ _.base_url }}/users",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ana\",\n  \"email\": \"x\",\n  \"password\": \"123\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -996,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_create_extra",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Criar usuário: campo extra",
-      "description": "Esperado: 400, 'property role should not exist' (forbidNonWhitelisted).",
-      "method": "POST",
-      "url": "{{ _.base_url }}/users",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ana\",\n  \"email\": \"bia@example.com\",\n  \"password\": \"senha-segura-1\",\n  \"role\": \"admin\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -995,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
       "_id": "req_get",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Buscar usuário",
-      "description": "Esperado: 200. Exige `user_id` preenchido no ambiente.",
+      "name": "Meus dados",
+      "description": "Esperado: 200 com os dados do usuário do token, sem passwordHash.",
       "method": "GET",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {},
       "headers": [],
       "parameters": [],
@@ -441,21 +279,18 @@
       "settingFollowRedirects": "global"
     },
     {
-      "_id": "req_get_missing",
+      "_id": "req_me_no_token",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Buscar usuário: id inexistente",
-      "description": "Esperado: 404 NOT_FOUND.",
+      "name": "Meus dados: sem token",
+      "description": "Esperado: 401 `Missing token`.",
       "method": "GET",
-      "url": "{{ _.base_url }}/users/5f0c3d1e-8a3b-4c55-9d52-7d1f3f0a1111",
+      "url": "{{ _.base_url }}/users/me",
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -993,
+      "authentication": {},
+      "metaSortKey": -993.9,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -465,21 +300,21 @@
       "settingFollowRedirects": "global"
     },
     {
-      "_id": "req_get_badid",
+      "_id": "req_me_bad_token",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Buscar usuário: id inválido",
-      "description": "Esperado: 400 (ParseUUIDPipe).",
+      "name": "Meus dados: token inválido",
+      "description": "Esperado: 401 `Invalid token`.",
       "method": "GET",
-      "url": "{{ _.base_url }}/users/abc",
+      "url": "{{ _.base_url }}/users/me",
       "body": {},
       "headers": [],
       "parameters": [],
       "authentication": {
         "type": "bearer",
-        "token": "{{ _.access_token }}"
+        "token": "token-invalido"
       },
-      "metaSortKey": -992,
+      "metaSortKey": -993.8,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -492,13 +327,13 @@
       "_id": "req_patch",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Atualizar nome",
+      "name": "Atualizar meu nome",
       "description": "Esperado: 200, com o updatedAt novo.",
       "method": "PATCH",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ana Maria\"\n}"
+        "text": "{\n  \"name\": \"Administrador\"\n}"
       },
       "headers": [
         {
@@ -524,13 +359,13 @@
       "_id": "req_patch_email",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Atualizar e-mail",
-      "description": "Esperado: 200, e-mail salvo em minúsculas.",
+      "name": "Atualizar meu e-mail (normalização)",
+      "description": "Esperado: 200 com o e-mail salvo como `admin@gmail.com` (trim + minúsculas). Usa o mesmo e-mail para não quebrar o login do admin.",
       "method": "PATCH",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"email\": \"Ana.Maria@Example.com\"\n}"
+        "text": "{\n  \"email\": \" ADMIN@Gmail.com \"\n}"
       },
       "headers": [
         {
@@ -553,13 +388,45 @@
       "settingFollowRedirects": "global"
     },
     {
+      "_id": "req_patch_email_dup",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Atualizar: e-mail de outro usuário",
+      "description": "Esperado: 409 `Email already in use`. Rode o \"Cadastrar\" da pasta Auth antes, para a Bia existir.",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/users/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"bia@example.com\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -989.9,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
       "_id": "req_patch_null",
       "_type": "request",
       "parentId": "fld_users",
       "name": "Atualizar: nome null",
       "description": "Esperado: 400 (skipNullProperties: false).",
       "method": "PATCH",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {
         "mimeType": "application/json",
         "text": "{\n  \"name\": null\n}"
@@ -591,7 +458,7 @@
       "name": "Atualizar: tentar trocar a senha",
       "description": "Esperado: 400, a troca de senha está fora do escopo por enquanto.",
       "method": "PATCH",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {
         "mimeType": "application/json",
         "text": "{\n  \"password\": \"nova-senha-123\"\n}"
@@ -617,45 +484,13 @@
       "settingFollowRedirects": "global"
     },
     {
-      "_id": "req_patch_missing",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Atualizar: id inexistente",
-      "description": "Esperado: 404 NOT_FOUND.",
-      "method": "PATCH",
-      "url": "{{ _.base_url }}/users/5f0c3d1e-8a3b-4c55-9d52-7d1f3f0a1111",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Ningu\\u00e9m\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -987,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
       "_id": "req_delete",
       "_type": "request",
       "parentId": "fld_users",
-      "name": "Remover usuário",
-      "description": "Esperado: 204, sem corpo. Remove o usuário e, em cascata, as categorias e transações dele.",
+      "name": "Excluir minha conta",
+      "description": "Esperado: 204, sem corpo. Exclui o usuário DO TOKEN e, em cascata, as categorias e transações dele. Depois disso, o mesmo token dá 401. Use o token da Bia (resposta do \"Cadastrar\"), não o do admin.",
       "method": "DELETE",
-      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "url": "{{ _.base_url }}/users/me",
       "body": {},
       "headers": [],
       "parameters": [],
@@ -664,30 +499,6 @@
         "token": "{{ _.access_token }}"
       },
       "metaSortKey": -986,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_delete_missing",
-      "_type": "request",
-      "parentId": "fld_users",
-      "name": "Remover: id inexistente",
-      "description": "Esperado: 404 NOT_FOUND.",
-      "method": "DELETE",
-      "url": "{{ _.base_url }}/users/5f0c3d1e-8a3b-4c55-9d52-7d1f3f0a1111",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ _.access_token }}"
-      },
-      "metaSortKey": -985,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
