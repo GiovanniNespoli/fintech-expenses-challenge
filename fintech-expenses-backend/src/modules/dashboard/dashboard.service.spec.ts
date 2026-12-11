@@ -251,4 +251,73 @@ describe('DashboardService', () => {
       ]);
     });
   });
+
+  describe('getExpensesByCategory', () => {
+    it('asks for every expense category of the user, ordered with a tie break', async () => {
+      mockAggregates({ allTime: [], inPeriod: [] });
+
+      const result = await service.getExpensesByCategory(USER_ID, {
+        startDate: '2026-10-01',
+        endDate: '2026-10-15',
+      });
+
+      const [args] = calls('categoryId');
+      expect(args.where).toEqual({
+        userId: USER_ID,
+        type: TransactionType.EXPENSE,
+        date: {
+          gte: new Date('2026-10-01T00:00:00.000Z'),
+          lte: new Date('2026-10-15T00:00:00.000Z'),
+        },
+      });
+      expect(args.orderBy).toEqual([
+        { _sum: { amount: 'desc' } },
+        { categoryId: 'asc' },
+      ]);
+      expect(args.take).toBeUndefined();
+      expect(result).toEqual({
+        period: { startDate: '2026-10-01', endDate: '2026-10-15' },
+        categories: [],
+      });
+    });
+
+    it('keeps the order of the database and drops a category that is not of the user', async () => {
+      mockAggregates({
+        allTime: [],
+        inPeriod: [],
+        top: [
+          { categoryId: RENT, _sum: { amount: dec('1500') } },
+          { categoryId: FOOD, _sum: { amount: dec('99.9') } },
+          { categoryId: LEISURE, _sum: { amount: dec('99.9') } },
+        ],
+      });
+      category.findMany.mockResolvedValue([
+        { id: LEISURE, name: 'Lazer' },
+        { id: FOOD, name: 'Mercado' },
+      ]);
+
+      const result = await service.getExpensesByCategory(USER_ID, {});
+
+      expect(category.findMany.mock.calls[0]![0].where).toEqual({
+        id: { in: [RENT, FOOD, LEISURE] },
+        userId: USER_ID,
+      });
+      expect(result.categories).toEqual([
+        { categoryId: FOOD, name: 'Mercado', total: '99.90' },
+        { categoryId: LEISURE, name: 'Lazer', total: '99.90' },
+      ]);
+    });
+
+    it('uses the current month in São Paulo when no dates are sent', async () => {
+      vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
+      mockAggregates({ allTime: [], inPeriod: [] });
+
+      const result = await service.getExpensesByCategory(USER_ID, {});
+
+      expect(result.period).toEqual({
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+      });
+    });
+  });
 });
