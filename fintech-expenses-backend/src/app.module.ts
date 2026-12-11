@@ -5,6 +5,7 @@ import { HttpExceptionFilter } from './common/errors/http-exception.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { validate } from './config/env.validation.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
+import { TransactionsModule } from './modules/transactions/transactions.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 
@@ -14,6 +15,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
     UsersModule,
     AuthModule,
     CategoriesModule,
+    TransactionsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
