@@ -15,7 +15,7 @@
         "paths": [
           {
             "name": "axios",
-            "message": "Use a instância de '@/lib/axios', que já tem a URL da API."
+            "message": "Use a instância de '@/lib/api/axios', que já tem a URL da API."
           },
           {
             "name": "@/components/ui/input",
@@ -49,7 +49,7 @@
             "paths": [
               {
                 "name": "axios",
-                "message": "Use a instância de '@/lib/axios', que já tem a URL da API."
+                "message": "Use a instância de '@/lib/api/axios', que já tem a URL da API."
               }
             ]
           }

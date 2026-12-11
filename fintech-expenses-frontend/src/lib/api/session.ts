@@ -1,6 +1,6 @@
 import type { AuthResponse } from '@/interfaces/auth';
-import { queryClient } from '@/lib/queryClient';
-import { queryKeys } from '@/lib/queryKeys';
+import { queryClient } from '@/lib/api/queryClient';
+import { queryKeys } from '@/lib/api/queryKeys';
 
 const TOKEN_KEY = 'teck-financas:token';
 const listeners = new Set<() => void>();

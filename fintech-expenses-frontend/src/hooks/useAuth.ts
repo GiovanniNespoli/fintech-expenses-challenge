@@ -3,15 +3,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { ApiResponse } from '@/interfaces/api';
 import type { AuthResponse, User } from '@/interfaces/auth';
-import { axios } from '@/lib/axios';
-import { getErrorMessage, isClientError } from '@/lib/errorMessages';
-import { queryKeys } from '@/lib/queryKeys';
+import { axios } from '@/lib/api/axios';
+import { getErrorMessage, isClientError } from '@/lib/errors/errorMessages';
+import { queryKeys } from '@/lib/api/queryKeys';
 import {
   endSession,
   getToken,
   startSession,
   subscribeToSession,
-} from '@/lib/session';
+} from '@/lib/api/session';
 import type { LoginValues, RegisterValues } from '@/schemas/auth';
 
 function showConnectionError(error: Error) {

@@ -1,6 +1,6 @@
 import Axios, { isAxiosError } from 'axios';
 import { toast } from 'sonner';
-import { endSession, getToken } from '@/lib/session';
+import { endSession, getToken } from '@/lib/api/session';
 
 export const axios = Axios.create({
   baseURL: import.meta.env.VITE_API_URL,

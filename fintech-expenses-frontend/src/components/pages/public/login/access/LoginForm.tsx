@@ -4,7 +4,7 @@ import { FormAlert } from '@/components/pages/public/login/access/FormAlert';
 import { SubmitButton } from '@/components/pages/public/login/access/SubmitButton';
 import { Input } from '@/components/shared/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
-import { showFormErrors } from '@/lib/formErrors';
+import { showFormErrors } from '@/lib/errors/formErrors';
 import { loginSchema, type LoginValues } from '@/schemas/auth';
 
 export interface AuthFormProps {

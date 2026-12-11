@@ -5,8 +5,8 @@ import type { AuthFormProps } from '@/components/pages/public/login/access/Login
 import { SubmitButton } from '@/components/pages/public/login/access/SubmitButton';
 import { Input } from '@/components/shared/Input';
 import { useAuthContext } from '@/contexts/AuthContext';
-import { getApiError } from '@/lib/errorMessages';
-import { showFormErrors } from '@/lib/formErrors';
+import { getApiError } from '@/lib/errors/errorMessages';
+import { showFormErrors } from '@/lib/errors/formErrors';
 import { registerSchema, type RegisterValues } from '@/schemas/auth';
 
 export function RegisterForm({ email, onEmailChange }: AuthFormProps) {

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider } from '@/contexts/AuthProvider';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient } from '@/lib/api/queryClient';
 import { router } from '@/routes/router';
 import './index.css';
 

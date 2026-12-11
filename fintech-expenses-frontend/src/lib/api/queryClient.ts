@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { isClientError } from '@/lib/errorMessages';
+import { isClientError } from '@/lib/errors/errorMessages';
 
 export const queryClient = new QueryClient({
   defaultOptions: {

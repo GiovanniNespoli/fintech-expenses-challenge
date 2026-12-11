@@ -4,7 +4,7 @@ import {
   getApiError,
   getErrorMessage,
   isClientError,
-} from '@/lib/errorMessages';
+} from '@/lib/errors/errorMessages';
 
 export function showFormErrors<T extends FieldValues>(
   error: unknown,
