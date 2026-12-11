@@ -100,6 +100,36 @@
   }
 }
 
+@property --orbit-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --orbit-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@keyframes orbit-x {
+  from {
+    translate: var(--orbit-x);
+  }
+  to {
+    translate: calc(var(--orbit-x) * -1);
+  }
+}
+
+@keyframes orbit-y {
+  from {
+    translate: 0 var(--orbit-y);
+  }
+  to {
+    translate: 0 calc(var(--orbit-y) * -1);
+  }
+}
+
 @keyframes wipe-in {
   from {
     clip-path: var(--wipe-hidden);
@@ -163,6 +193,35 @@
 @utility wipe-fast {
   --wipe-in-duration: 280ms;
   --wipe-out-duration: 180ms;
+}
+
+@utility glide {
+  transition-duration: 780ms;
+  transition-timing-function: var(--ease-smooth);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+}
+
+@utility orbit-x {
+  translate: calc(var(--orbit-x) * cos(var(--orbit-at) * 360deg));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orbit-x calc(var(--orbit-period) / 2)
+      cubic-bezier(0.364, 0, 0.636, 1)
+      calc(var(--orbit-period) * (-1 - var(--orbit-at))) infinite alternate;
+  }
+}
+
+@utility orbit-y {
+  translate: 0 calc(var(--orbit-y) * sin(var(--orbit-at) * 360deg));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orbit-y calc(var(--orbit-period) / 2)
+      cubic-bezier(0.364, 0, 0.636, 1)
+      calc(var(--orbit-period) * (-0.75 - var(--orbit-at))) infinite alternate;
+  }
 }
 
 @utility focus-ring {
