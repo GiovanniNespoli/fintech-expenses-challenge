@@ -12,18 +12,36 @@ import {
   Query,
 } from '@nestjs/common';
 import type { Paginated } from '../../common/pagination/paginated.js';
+import {
+  ApiBearerAuth,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  ApiDataResponse,
+  ApiErrorResponses,
+  ApiPaginatedResponse,
+} from '../../common/swagger/api-responses.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import { ListTransactionsQueryDto } from './dto/list-transactions-query.dto.js';
-import type { TransactionResponseDto } from './dto/transaction-response.dto.js';
+import { TransactionResponseDto } from './dto/transaction-response.dto.js';
 import { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import { TransactionsService } from './transactions.service.js';
 
+@ApiTags('Transactions')
+@ApiBearerAuth()
+@ApiErrorResponses(401)
 @Controller('transactions')
 export class TransactionsController {
   constructor(private readonly transactionsService: TransactionsService) {}
 
+  @ApiOperation({ summary: 'Cria uma transação' })
+  @ApiDataResponse(TransactionResponseDto, { status: 201 })
+  @ApiErrorResponses(400, 404)
   @Post()
   create(
     @CurrentUser() user: UserResponseDto,
@@ -32,6 +50,13 @@ export class TransactionsController {
     return this.transactionsService.create(user.id, dto);
   }
 
+  @ApiOperation({
+    summary: 'Lista as transações com paginação e filtros',
+    description:
+      'Mais recentes primeiro. Período inclusivo e filtros opcionais por tipo e categoria.',
+  })
+  @ApiPaginatedResponse(TransactionResponseDto)
+  @ApiErrorResponses(400)
   @Get()
   findAll(
     @CurrentUser() user: UserResponseDto,
@@ -40,6 +65,10 @@ export class TransactionsController {
     return this.transactionsService.findAll(user.id, query);
   }
 
+  @ApiOperation({ summary: 'Busca uma transação' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiDataResponse(TransactionResponseDto)
+  @ApiErrorResponses(400, 404)
   @Get(':id')
   findOne(
     @CurrentUser() user: UserResponseDto,
@@ -48,6 +77,10 @@ export class TransactionsController {
     return this.transactionsService.findOne(user.id, id);
   }
 
+  @ApiOperation({ summary: 'Atualiza parcialmente uma transação' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiDataResponse(TransactionResponseDto)
+  @ApiErrorResponses(400, 404)
   @Patch(':id')
   update(
     @CurrentUser() user: UserResponseDto,
@@ -57,6 +90,10 @@ export class TransactionsController {
     return this.transactionsService.update(user.id, id, dto);
   }
 
+  @ApiOperation({ summary: 'Exclui uma transação' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiNoContentResponse({ description: 'Transação excluída.' })
+  @ApiErrorResponses(400, 404)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(

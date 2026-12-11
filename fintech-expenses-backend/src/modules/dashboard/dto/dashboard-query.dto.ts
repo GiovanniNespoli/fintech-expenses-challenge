@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsOptional,
   Validate,
@@ -26,11 +27,21 @@ class BothDatesOrNone implements ValidatorConstraintInterface {
 }
 
 export class DashboardQueryDto {
+  @ApiPropertyOptional({
+    format: 'date',
+    example: '2026-12-01',
+    description: 'Enviar junto com endDate. Sem as duas, usa o mês corrente.',
+  })
   @IsOptional()
   @IsDateOnly()
   @Validate(BothDatesOrNone)
   startDate?: string;
 
+  @ApiPropertyOptional({
+    format: 'date',
+    example: '2026-12-31',
+    description: 'Enviar junto com startDate; não pode ser antes dela.',
+  })
   @IsOptional()
   @IsDateOnly()
   @Validate(BothDatesOrNone)
