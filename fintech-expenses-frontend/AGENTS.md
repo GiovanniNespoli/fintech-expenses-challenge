@@ -13,7 +13,7 @@ Este frontend é a interface de um desafio técnico (MVP de controle de moviment
 - **Axios** com uma instância única, `axios` de `@/lib/axios` (`baseURL` de `import.meta.env.VITE_API_URL`), e interceptors: anexa `Authorization: Bearer`, e em 401 limpa a sessão e manda para o login. O 401 só encerra a sessão se a requisição **tinha token**: senha errada no login volta com o mesmo `code` (`UNAUTHORIZED`). O oxlint proíbe importar `axios` da biblioteca fora de `src/lib/`.
 - **React Hook Form + Zod 4** nos formulários; tipos do formulário derivados do schema (`z.infer`).
 - **Tailwind CSS 4** (configuração no CSS com `@theme`, sem `tailwind.config.js`) + **shadcn/ui** com base Radix (só os componentes usados, via `pnpm dlx shadcn@latest add`). Toasts com o componente `sonner` do shadcn: `<Toaster />` de `@/components/ui/sonner` e `toast` de `sonner`. Sem modo escuro e sem `next-themes`.
-- **Motion** (`motion/react`) apenas na tela de início (o botão que vira card, com `layoutId`). O enunciado diz que animações não são necessárias: não espalhe pelo app.
+- **Motion** (`motion/react`) apenas na tela de início (o botão que vira card, com `layoutId`). Ali, use `m.*` de `motion/react-m` (o `LazyMotion strict` recusa `motion.*`) e os tempos de `lib/motion.ts`. Não ponha escala de hover em elemento com `layout`: ela quebra a animação, então a escala fica num filho. Cards, frases laterais e bolinhas orbitam em CSS (`Orbiter` + utilitários `orbit-x`/`orbit-y`): o raio muda por variável, nunca por `layout`. As demais animações são em CSS, com os utilitários de `src/index.css`.
 - **pnpm**, ESM, **oxlint** e Prettier (`singleQuote`, `trailingComma: "all"`), iguais ao backend.
 
 ### Contrato com a API
@@ -30,7 +30,7 @@ Este frontend é a interface de um desafio técnico (MVP de controle de moviment
 ### Telas
 São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 
-- **Home** (`/`, `/login` e `/register`): sem scroll, com um botão central para entrar e cards flutuando em volta (saldo, entradas, saídas, top categorias) com dados de exemplo e frases curtas. O botão se transforma, com animação, no card de login à esquerda, que alterna entre entrar (e-mail e senha) e criar conta (nome, e-mail e senha). No celular, o card abre de baixo para cima. As três URLs usam a mesma `Home`, que continua montada na troca.
+- **Login** (`/`, `/login` e `/cadastro`): sem scroll, com um botão central para entrar e cards orbitando em volta (saldo, entradas, saídas, top categorias) com dados de exemplo e frases curtas. O botão se transforma, com animação, no card de login à esquerda, que alterna entre entrar (e-mail e senha) e criar conta (nome, e-mail e senha). No celular, o card abre de baixo para cima. As três URLs usam a mesma página `Login`, que continua montada na troca.
 - **Dashboard** (`/dashboard`, a única tela depois do login):
   - Cabeçalho fixo com o filtro de período, o nome e o avatar, que abre um menu com Configurações e Sair.
   - Cards de resumo: saldo atual com o botão "Nova transação", total de entradas e total de saídas do período.
@@ -47,14 +47,14 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   ```
   src/
     pages/              # só renderizam: sem hook, estado ou regra
-      public/           # Home
+      public/           # Login
       private/          # Dashboard
       NotFound.tsx
     components/
       ui/               # shadcn
       shared/           # composições nossas, usadas em mais de um lugar
       pages/            # responsabilidades e integrações de cada parte da tela
-        public/home/
+        public/login/   # landing/ (textos), orbit/ (o que gira), access/ (painel e formulários)
         private/        # dashboard/, transaction/, category/, profile/
     contexts/           # AuthContext
     hooks/              # um por recurso: useAuth, useCategories, useTransactions, useDashboard...
@@ -84,6 +84,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 ### Design
 - Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) estão em `src/index.css`. Use sempre os tokens (`text-income`, `border-border-strong`), nunca a cor direta.
 - Raio de 2px em controles e 4px no que flutua; cards e tabelas sem raio. Sombra (`shadow-popover`, `shadow-modal`) só no que flutua. Utilitários próprios: `focus-ring` e `eyebrow`.
+- **Animação suave em todo componente (decisão).** Hover de botão: leve aumento de escala, já no `Button`. Todo modal entra e sai com wipe: classe `wipe` (painel lateral e diálogo) ou `wipe wipe-fast` (menu, select e calendário). Curvas: `ease-smooth` no hover e `ease-wipe` no wipe. Com `prefers-reduced-motion`, o wipe vira fade e a escala some.
 - Campo de data é o `DatePicker` de `shared/` (`Calendar` + `Popover` do shadcn), nunca `<input type="date">` (decisão). Recebe e devolve `YYYY-MM-DD` e mostra `dd/mm/aaaa`.
 - Fontes: **Instrument Serif** (Google Fonts) nos títulos e **Satoshi** (CSS do Fontshare) no texto. Carregue por CSS; não commite arquivos de fonte.
 - Logo e loader em SVG + CSS da marca Teck (componentes `TeckWordmark`/`TeckLoader`).
