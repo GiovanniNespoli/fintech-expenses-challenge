@@ -12,15 +12,24 @@ function dec(value: string) {
   return new Prisma.Decimal(value);
 }
 
-function byType(income: string | null, expense: string | null) {
+function byType(
+  income: string | null,
+  expense: string | null,
+  counts: { income?: number; expense?: number } = {},
+) {
   const rows = [];
   if (income !== null) {
-    rows.push({ type: TransactionType.INCOME, _sum: { amount: dec(income) } });
+    rows.push({
+      type: TransactionType.INCOME,
+      _sum: { amount: dec(income) },
+      _count: { _all: counts.income ?? 1 },
+    });
   }
   if (expense !== null) {
     rows.push({
       type: TransactionType.EXPENSE,
       _sum: { amount: dec(expense) },
+      _count: { _all: counts.expense ?? 1 },
     });
   }
   return rows;
@@ -187,6 +196,86 @@ describe('DashboardService', () => {
     });
   });
 
+  describe('counts and shares', () => {
+    it('counts the transactions of the period by type', async () => {
+      vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
+      mockAggregates({
+        allTime: byType('5000', '1000', { income: 40, expense: 90 }),
+        inPeriod: byType('3000', '800', { income: 3, expense: 27 }),
+      });
+
+      const result = await service.getDashboard(USER_ID, {});
+
+      expect(result).toMatchObject({ incomeCount: 3, expenseCount: 27 });
+    });
+
+    it('returns 0 counts and 0 shares when the period has no transactions', async () => {
+      vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
+      mockAggregates({ allTime: [], inPeriod: [] });
+
+      const result = await service.getDashboard(USER_ID, {});
+
+      expect(result).toMatchObject({
+        incomeCount: 0,
+        expenseCount: 0,
+        topExpenseShare: 0,
+      });
+    });
+
+    it('gives each top category its share of the period expenses and rounds the sum once', async () => {
+      vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
+      mockAggregates({
+        allTime: [],
+        inPeriod: byType('0', '1000'),
+        top: [
+          { categoryId: RENT, _sum: { amount: dec('445') } },
+          { categoryId: FOOD, _sum: { amount: dec('294') } },
+          { categoryId: LEISURE, _sum: { amount: dec('145') } },
+        ],
+      });
+      category.findMany.mockResolvedValue([
+        { id: RENT, name: 'Aluguel' },
+        { id: FOOD, name: 'Mercado' },
+        { id: LEISURE, name: 'Lazer' },
+      ]);
+
+      const result = await service.getDashboard(USER_ID, {});
+
+      expect(result.topExpenseCategories.map(({ share }) => share)).toEqual([
+        45, 29, 15,
+      ]);
+      expect(result.topExpenseShare).toBe(88);
+    });
+
+    it('does not divide by zero when there are ranked categories but no expense total', async () => {
+      vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
+      mockAggregates({
+        allTime: [],
+        inPeriod: [],
+        top: [{ categoryId: FOOD, _sum: { amount: dec('10') } }],
+      });
+      category.findMany.mockResolvedValue([{ id: FOOD, name: 'Mercado' }]);
+
+      const result = await service.getDashboard(USER_ID, {});
+
+      expect(result.topExpenseShare).toBe(0);
+      expect(result.topExpenseCategories[0].share).toBe(0);
+    });
+
+    it('does not add the share to the expenses by category', async () => {
+      mockAggregates({
+        allTime: [],
+        inPeriod: [],
+        top: [{ categoryId: FOOD, _sum: { amount: dec('10') } }],
+      });
+      category.findMany.mockResolvedValue([{ id: FOOD, name: 'Mercado' }]);
+
+      const result = await service.getExpensesByCategory(USER_ID, {});
+
+      expect(result.categories[0]).not.toHaveProperty('share');
+    });
+  });
+
   describe('top expense categories', () => {
     it('asks the database for the 3 largest expense categories, ordered with a tie break', async () => {
       vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
@@ -224,9 +313,9 @@ describe('DashboardService', () => {
       const result = await service.getDashboard(USER_ID, {});
 
       expect(result.topExpenseCategories).toEqual([
-        { categoryId: RENT, name: 'Aluguel', total: '1500.00' },
-        { categoryId: FOOD, name: 'Mercado', total: '420.90' },
-        { categoryId: LEISURE, name: 'Lazer', total: '99.99' },
+        { categoryId: RENT, name: 'Aluguel', total: '1500.00', share: 0 },
+        { categoryId: FOOD, name: 'Mercado', total: '420.90', share: 0 },
+        { categoryId: LEISURE, name: 'Lazer', total: '99.99', share: 0 },
       ]);
       expect(category.findMany).toHaveBeenCalledWith({
         where: { id: { in: [RENT, FOOD, LEISURE] }, userId: USER_ID },
@@ -249,7 +338,7 @@ describe('DashboardService', () => {
       const result = await service.getDashboard(USER_ID, {});
 
       expect(result.topExpenseCategories).toEqual([
-        { categoryId: FOOD, name: 'Mercado', total: '420.90' },
+        { categoryId: FOOD, name: 'Mercado', total: '420.90', share: 0 },
       ]);
     });
   });

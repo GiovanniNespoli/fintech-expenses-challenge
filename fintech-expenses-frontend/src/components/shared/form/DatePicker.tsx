@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { format, parseISO } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { ptBR } from 'react-day-picker/locale/pt-BR';
-import { Field, type FieldProps } from '@/components/shared/Field';
+import { Field, type FieldProps } from '@/components/shared/form/Field';
 import { Calendar } from '@/components/ui/calendar';
 import { controlClassName } from '@/components/ui/input';
 import {

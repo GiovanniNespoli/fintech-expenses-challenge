@@ -8,7 +8,9 @@ const NOW = new Date('2026-12-10T12:00:00.000Z');
 const USER_ID = '5f0c3d1e-8a3b-4c55-9d52-7d1f3f0a1111';
 const CATEGORY_ID = '7a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b';
 
-function makeCategory(overrides: Partial<Category> = {}): Category {
+const INCLUDE = { _count: { select: { transactions: true } } };
+
+function makeCategory(overrides: Partial<Category> = {}) {
   return {
     id: CATEGORY_ID,
     name: 'Mercado',
@@ -16,6 +18,7 @@ function makeCategory(overrides: Partial<Category> = {}): Category {
     userId: USER_ID,
     createdAt: NOW,
     updatedAt: NOW,
+    _count: { transactions: 3 },
     ...overrides,
   };
 }
@@ -52,12 +55,14 @@ describe('CategoriesService', () => {
 
       expect(category.create).toHaveBeenCalledWith({
         data: { name: 'Mercado', description: null, userId: USER_ID },
+        include: INCLUDE,
       });
       expect(result).not.toHaveProperty('userId');
       expect(result).toEqual({
         id: CATEGORY_ID,
         name: 'Mercado',
         description: null,
+        transactionCount: 3,
         createdAt: NOW,
         updatedAt: NOW,
       });
@@ -81,6 +86,7 @@ describe('CategoriesService', () => {
 
       expect(category.findMany).toHaveBeenCalledWith({
         where: { userId: USER_ID },
+        include: INCLUDE,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: 10,
         take: 10,
@@ -116,6 +122,20 @@ describe('CategoriesService', () => {
     });
   });
 
+  describe('transactionCount', () => {
+    it('counts every transaction of the category, not only the period', async () => {
+      category.findMany.mockResolvedValue([
+        makeCategory({ _count: { transactions: 0 } } as never),
+        makeCategory({ id: 'outra', _count: { transactions: 18 } } as never),
+      ]);
+      category.count.mockResolvedValue(2);
+
+      const result = await service.findAll(USER_ID, { page: 1, limit: 10 });
+
+      expect(result.data.map((item) => item.transactionCount)).toEqual([0, 18]);
+    });
+  });
+
   describe('findOne', () => {
     it('looks the category up by id and owner', async () => {
       category.findFirst.mockResolvedValue(makeCategory());
@@ -124,6 +144,7 @@ describe('CategoriesService', () => {
 
       expect(category.findFirst).toHaveBeenCalledWith({
         where: { id: CATEGORY_ID, userId: USER_ID },
+        include: INCLUDE,
       });
     });
 
@@ -145,6 +166,7 @@ describe('CategoriesService', () => {
       expect(category.update).toHaveBeenCalledWith({
         where: { id: CATEGORY_ID, userId: USER_ID },
         data: { name: 'Feira' },
+        include: INCLUDE,
       });
     });
 
@@ -156,6 +178,7 @@ describe('CategoriesService', () => {
       expect(category.update).toHaveBeenCalledWith({
         where: { id: CATEGORY_ID, userId: USER_ID },
         data: { description: null },
+        include: INCLUDE,
       });
     });
 

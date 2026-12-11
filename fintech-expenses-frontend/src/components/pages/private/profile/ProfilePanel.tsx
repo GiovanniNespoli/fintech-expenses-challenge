@@ -1,7 +1,12 @@
-import type { SubmitEvent } from 'react';
-import { FormPanel } from '@/components/shared/FormPanel';
-import { Input } from '@/components/shared/Input';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { FormPanel } from '@/components/shared/form/FormPanel';
+import { Input } from '@/components/shared/form/Input';
+import { useAuthContext } from '@/contexts/AuthContext';
 import type { User } from '@/interfaces/auth';
+import { getApiError } from '@/lib/errors/errorMessages';
+import { showFormErrors } from '@/lib/errors/formErrors';
+import { profileSchema, type ProfileValues } from '@/schemas/profile';
 
 interface ProfilePanelProps {
   user: User;
@@ -10,9 +15,29 @@ interface ProfilePanelProps {
 }
 
 export function ProfilePanel({ user, open, onOpenChange }: ProfilePanelProps) {
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onOpenChange(false);
+  const { updateProfile, isUpdatingProfile } = useAuthContext();
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setError,
+    formState: { errors },
+  } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { name: user.name, email: user.email },
+  });
+
+  function handleError(error: Error) {
+    if (getApiError(error)?.code === 'CONFLICT') {
+      setError(
+        'email',
+        { message: 'Este e-mail já está cadastrado.' },
+        { shouldFocus: true },
+      );
+      return;
+    }
+
+    showFormErrors(error, { getValues, setError });
   }
 
   return (
@@ -21,40 +46,32 @@ export function ProfilePanel({ user, open, onOpenChange }: ProfilePanelProps) {
       onOpenChange={onOpenChange}
       eyebrow="Conta"
       title="Editar perfil"
-      description="Atualize seus dados de acesso. Deixe os campos de senha em branco para manter a atual."
+      description="Atualize seu nome e o e-mail que você usa para entrar."
       submitLabel="Salvar alterações"
-      onSubmit={handleSubmit}
+      isSaving={isUpdatingProfile}
+      error={errors.root?.message}
+      onSubmit={handleSubmit((values) =>
+        updateProfile(values, {
+          onSuccess: () => onOpenChange(false),
+          onError: handleError,
+        }),
+      )}
     >
       <Input
         label="Nome"
-        name="name"
         autoComplete="name"
-        defaultValue={user.name}
+        maxLength={120}
+        error={errors.name?.message}
+        {...register('name')}
       />
       <Input
         label="E-mail"
         type="email"
-        name="email"
         autoComplete="email"
-        defaultValue={user.email}
+        maxLength={255}
+        error={errors.email?.message}
+        {...register('email')}
       />
-      <div className="mt-2 flex flex-col gap-4 border-t pt-4">
-        <p className="eyebrow leading-3.25">Alterar senha</p>
-        <Input
-          label="Senha atual"
-          type="password"
-          name="currentPassword"
-          autoComplete="current-password"
-          placeholder="••••••••"
-        />
-        <Input
-          label="Nova senha"
-          type="password"
-          name="newPassword"
-          autoComplete="new-password"
-          placeholder="Mínimo de 8 caracteres"
-        />
-      </div>
     </FormPanel>
   );
 }

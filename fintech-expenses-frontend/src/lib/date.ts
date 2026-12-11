@@ -1,4 +1,10 @@
-import { format, startOfMonth, subMonths } from 'date-fns';
+import {
+  endOfMonth,
+  format,
+  parseISO,
+  startOfMonth,
+  subMonths,
+} from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
 
 export function getToday() {
@@ -26,4 +32,12 @@ export function getGreeting() {
   if (hour >= 5 && hour < 12) return { date, text: 'Bom dia' };
   if (hour >= 12 && hour < 18) return { date, text: 'Boa tarde' };
   return { date, text: 'Boa noite' };
+}
+
+export function getMonthPeriod(month: string) {
+  const first = parseISO(`${month}-01`);
+  return {
+    startDate: format(first, 'yyyy-MM-dd'),
+    endDate: format(endOfMonth(first), 'yyyy-MM-dd'),
+  };
 }

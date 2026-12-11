@@ -1,5 +1,5 @@
-import { Select } from '@/components/shared/Select';
-import { useDashboardFilters } from '@/hooks/useDashboardFilters';
+import { Select } from '@/components/shared/form/Select';
+import { useDashboardFilters } from '@/hooks/data/useDashboard';
 import { getRecentMonths } from '@/lib/date';
 import { formatMonth } from '@/lib/format';
 

@@ -14,6 +14,12 @@ export class CategoryResponseDto {
   })
   description!: string | null;
 
+  @ApiProperty({
+    example: 18,
+    description: 'Transações da categoria em todo o histórico.',
+  })
+  transactionCount!: number;
+
   @ApiProperty()
   createdAt!: Date;
 

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   DashboardPeriodDto,
-  TopExpenseCategoryDto,
+  ExpenseCategoryDto,
 } from './dashboard-response.dto.js';
 
 export class ExpensesByCategoryResponseDto {
@@ -9,9 +9,9 @@ export class ExpensesByCategoryResponseDto {
   period!: DashboardPeriodDto;
 
   @ApiProperty({
-    type: [TopExpenseCategoryDto],
+    type: [ExpenseCategoryDto],
     description:
       'Todas as categorias com saída no período, da maior para a menor.',
   })
-  categories!: TopExpenseCategoryDto[];
+  categories!: ExpenseCategoryDto[];
 }

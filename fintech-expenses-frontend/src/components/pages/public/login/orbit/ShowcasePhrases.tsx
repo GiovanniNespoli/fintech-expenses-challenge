@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import { Orbiter } from '@/components/pages/public/login/orbit/Orbiter';
-import type { AuthStage } from '@/hooks/useAuthStage';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthStage } from '@/hooks/ui/useAuthStage';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 
 const PHRASES = [
   {

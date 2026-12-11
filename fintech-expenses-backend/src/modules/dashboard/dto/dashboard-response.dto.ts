@@ -8,7 +8,7 @@ export class DashboardPeriodDto {
   endDate!: string;
 }
 
-export class TopExpenseCategoryDto {
+export class ExpenseCategoryDto {
   @ApiProperty({ format: 'uuid' })
   categoryId!: string;
 
@@ -17,6 +17,15 @@ export class TopExpenseCategoryDto {
 
   @ApiProperty({ example: '2220.90' })
   total!: string;
+}
+
+export class TopExpenseCategoryDto extends ExpenseCategoryDto {
+  @ApiProperty({
+    example: 44,
+    description:
+      'Porcentagem inteira do total de saídas do período; 0 sem saídas.',
+  })
+  share!: number;
 }
 
 export class DashboardResponseDto {
@@ -36,8 +45,27 @@ export class DashboardResponseDto {
   @ApiProperty({ example: '6050.50', description: 'Entradas do período.' })
   income!: string;
 
+  @ApiProperty({
+    example: 3,
+    description: 'Quantidade de transações de entrada no período.',
+  })
+  incomeCount!: number;
+
   @ApiProperty({ example: '3552.40', description: 'Saídas do período.' })
   expense!: string;
+
+  @ApiProperty({
+    example: 27,
+    description: 'Quantidade de transações de saída no período.',
+  })
+  expenseCount!: number;
+
+  @ApiProperty({
+    example: 87,
+    description:
+      'Porcentagem inteira do total de saídas que o top 3 representa; 0 sem saídas.',
+  })
+  topExpenseShare!: number;
 
   @ApiProperty({
     type: [TopExpenseCategoryDto],

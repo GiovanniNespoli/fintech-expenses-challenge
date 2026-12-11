@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { ApiResponse } from '@/interfaces/api';
 import type { AuthResponse, User } from '@/interfaces/auth';
 import { axios } from '@/lib/api/axios';
-import { getErrorMessage, isClientError } from '@/lib/errors/errorMessages';
 import { queryKeys } from '@/lib/api/queryKeys';
 import {
   endSession,
@@ -12,11 +11,9 @@ import {
   startSession,
   subscribeToSession,
 } from '@/lib/api/session';
+import { useSubmit } from '@/hooks/data/useSubmit';
 import type { LoginValues, RegisterValues } from '@/schemas/auth';
-
-function showConnectionError(error: Error) {
-  if (!isClientError(error)) toast.error(getErrorMessage(error));
-}
+import type { ProfileValues } from '@/schemas/profile';
 
 export function useAuth() {
   const queryClient = useQueryClient();
@@ -32,8 +29,8 @@ export function useAuth() {
     staleTime: Infinity,
   });
 
-  const login = useMutation({
-    mutationKey: ['login'],
+  const login = useSubmit({
+    key: 'login',
     mutationFn: async (values: LoginValues) => {
       const { data } = await axios.post<ApiResponse<AuthResponse>>(
         '/auth/login',
@@ -42,11 +39,10 @@ export function useAuth() {
       return data.data;
     },
     onSuccess: startSession,
-    onError: showConnectionError,
   });
 
-  const register = useMutation({
-    mutationKey: ['register'],
+  const register = useSubmit({
+    key: 'register',
     mutationFn: async (values: RegisterValues) => {
       const { data } = await axios.post<ApiResponse<AuthResponse>>(
         '/auth/register',
@@ -58,28 +54,34 @@ export function useAuth() {
       startSession(auth);
       toast.success('Conta criada.');
     },
-    onError: showConnectionError,
   });
 
-  const loginOnce: typeof login.mutate = (values, options) => {
-    if (queryClient.isMutating({ mutationKey: ['login'] })) return;
-    login.mutate(values, options);
-  };
-
-  const registerOnce: typeof register.mutate = (values, options) => {
-    if (queryClient.isMutating({ mutationKey: ['register'] })) return;
-    register.mutate(values, options);
-  };
+  const profile = useSubmit({
+    key: 'profile',
+    mutationFn: async (values: ProfileValues) => {
+      const { data } = await axios.patch<ApiResponse<User>>(
+        '/users/me',
+        values,
+      );
+      return data.data;
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(queryKeys.me, user);
+      toast.success('Perfil atualizado.');
+    },
+  });
 
   return {
     user: me.data,
     isAuthenticated: token !== null,
     isLoadingUser: me.isFetching,
     reloadUser: me.refetch,
-    login: loginOnce,
+    login: login.submit,
     isLoggingIn: login.isPending,
-    register: registerOnce,
+    register: register.submit,
     isRegistering: register.isPending,
+    updateProfile: profile.submit,
+    isUpdatingProfile: profile.isPending,
     logout: endSession,
   };
 }

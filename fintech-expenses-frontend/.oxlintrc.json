@@ -19,15 +19,15 @@
           },
           {
             "name": "@/components/ui/input",
-            "message": "Use '@/components/shared/Input', que já traz rótulo e erro."
+            "message": "Use '@/components/shared/form/Input', que já traz rótulo e erro."
           },
           {
             "name": "@/components/ui/select",
-            "message": "Use '@/components/shared/Select', que já traz rótulo e erro."
+            "message": "Use '@/components/shared/form/Select', que já traz rótulo e erro."
           },
           {
             "name": "@/components/ui/toggle-group",
-            "message": "Use '@/components/shared/SegmentedControl', que já traz nome e opções."
+            "message": "Use '@/components/shared/form/SegmentedControl', que já traz nome e opções."
           }
         ]
       }

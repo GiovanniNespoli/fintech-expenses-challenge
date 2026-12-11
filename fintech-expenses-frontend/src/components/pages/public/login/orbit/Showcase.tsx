@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import { ShowcaseCard } from '@/components/pages/public/login/orbit/ShowcaseCard';
 import { ShowcasePhrases } from '@/components/pages/public/login/orbit/ShowcasePhrases';
-import type { AuthStage } from '@/hooks/useAuthStage';
+import type { AuthStage } from '@/hooks/ui/useAuthStage';
 
 const KINDS = ['saldo', 'entrada', 'top3', 'saida'] as const;
 

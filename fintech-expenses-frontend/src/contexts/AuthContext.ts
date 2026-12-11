@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { useAuth } from '@/hooks/useAuth';
+import type { useAuth } from '@/hooks/data/useAuth';
 
 export const AuthContext = createContext<ReturnType<typeof useAuth> | null>(
   null,

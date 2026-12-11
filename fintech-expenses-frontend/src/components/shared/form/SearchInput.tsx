@@ -1,5 +1,8 @@
-import { useState } from 'react';
-import { Input } from '@/components/shared/Input';
+import { useEffect, useState } from 'react';
+import { Input } from '@/components/shared/form/Input';
+
+const DEBOUNCE_MS = 300;
+const MAX_LENGTH = 100;
 
 interface SearchInputProps {
   label: string;
@@ -24,18 +27,22 @@ export function SearchInput({
     if (value === '') setDraft('');
   }
 
+  useEffect(() => {
+    if (draft.trim() === value) return;
+    const timer = setTimeout(() => onChange(draft), DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [draft, value, onChange]);
+
   return (
     <Input
       type="search"
       label={label}
       hideLabel
       placeholder={placeholder}
+      maxLength={MAX_LENGTH}
       className={className}
       value={draft}
-      onChange={(event) => {
-        setDraft(event.target.value);
-        onChange(event.target.value);
-      }}
+      onChange={(event) => setDraft(event.target.value)}
     />
   );
 }

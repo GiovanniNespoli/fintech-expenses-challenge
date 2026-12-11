@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import { Orbiter } from '@/components/pages/public/login/orbit/Orbiter';
-import type { AuthStage } from '@/hooks/useAuthStage';
-import { useMotionDelays } from '@/hooks/useMotionDelays';
+import type { AuthStage } from '@/hooks/ui/useAuthStage';
+import { useMotionDelays } from '@/hooks/ui/useMotionDelays';
 
 const SIZES =
   '[--inner-x:180px] [--inner-y:125px] [--outer-x:290px] [--outer-y:210px] md:[--inner-x:320px] md:[--inner-y:220px] md:[--outer-x:520px] md:[--outer-y:350px] md:[@media(max-height:719px)]:[--inner-y:180px] md:[@media(max-height:719px)]:[--outer-y:220px] md:[@media(min-height:720px)_and_(max-height:820px)]:[--inner-y:200px] md:[@media(min-height:720px)_and_(max-height:820px)]:[--outer-y:260px]';

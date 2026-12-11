@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router';
-import { RouteError } from '@/components/shared/RouteError';
+import { RouteError } from '@/components/shared/feedback/RouteError';
 import { NotFound } from '@/pages/NotFound';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { PublicRoute } from '@/routes/PublicRoute';
