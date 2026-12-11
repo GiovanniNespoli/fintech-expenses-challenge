@@ -35,12 +35,12 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   - Cabeçalho fixo com o filtro de período, o nome e o avatar, que abre um menu com Configurações e Sair.
   - Cards de resumo: saldo atual com o botão "Nova transação", total de entradas e total de saídas do período.
   - Top 3 categorias por saídas.
-  - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações) e paginação. A API devolve a lista de categorias completa: busca e paginação dela são feitas no front.
+  - Tabela com as abas Transações e Categorias, cada uma com botão de criar, filtros (tipo e categoria, nas transações), busca e paginação. Nas duas abas, quem busca e pagina é a API.
 - **Formulários** (transação, categoria e perfil) abrem num painel que desliza pela direita, sem rota própria. Clicar no item da tabela abre o painel preenchido, com a opção de excluir.
 - **Período, filtros, aba e página ficam na URL** (`useSearchParams`) (decisão).
 - Feedback visual de erro e de sucesso em toda ação (toast + estados de loading/vazio/erro).
 
-**Segunda etapa** (a API ainda não tem esses dados; exige PR no backend): gráfico de entradas x saídas por mês, gastos por todas as categorias e busca nas transações. Não calcule isso no front.
+**Segunda etapa** (a API já entrega os dados): gráfico de entradas x saídas por mês (`GET /dashboard/monthly`), gastos por todas as categorias (`GET /dashboard/expenses-by-category`) e busca nas transações (`search`). Não calcule isso no front.
 
 ### Organização e qualidade de código
 - Estrutura:
@@ -56,12 +56,12 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
       pages/            # responsabilidades e integrações de cada parte da tela
         public/login/   # landing/ (textos), orbit/ (o que gira), access/ (painel e formulários)
         private/        # dashboard/, transaction/, category/, profile/
-    contexts/           # AuthContext
+    contexts/           # AuthContext (contexto e useAuthContext) e AuthProvider
     hooks/              # um por recurso: useAuth, useCategories, useTransactions, useDashboard...
     interfaces/         # contrato da API e domínio
     schemas/            # schemas Zod dos formulários
     routes/             # definição de rotas, ProtectedRoute e PublicRoute
-    lib/                # axios, queryClient, queryKeys, errorMessages, format, utils
+    lib/                # axios, session, queryClient, queryKeys, errorMessages, formErrors, format, utils
   ```
 - Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; os arquivos de `ui/` mantêm o nome do shadcn.
 - **`ui/` ou `shared/` (decisão):** `ui/` tem a peça única do shadcn, **editada direto** com o estilo do Figma. `shared/` tem o que junta peças ou acrescenta comportamento. Não crie wrapper só para trocar estilo.
@@ -76,7 +76,8 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
   createCategory(body, { onSuccess: closePanel }); // quando a tela precisa reagir
   ```
 - **`usePeriod`** guarda o período na URL e sempre devolve as duas datas. Sem datas, `/dashboard` usa o mês corrente, mas `/transactions` traz tudo, e os números não bateriam. **`useTransactions`** cuida de tipo, categoria e página.
-- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthContext.tsx`). As telas usam `useAuthContext()`: cada chamada de `useAuth()` criaria uma sessão separada. O token fica no `localStorage` (risco de XSS registrado no README), e o logout limpa o cache do React Query.
+- **Autenticação (decisão):** a lógica fica em `hooks/useAuth.ts`, chamado **só** pelo `AuthProvider` (`contexts/AuthProvider.tsx`). As telas usam `useAuthContext()` (`contexts/AuthContext.ts`). O token fica no `localStorage` (risco de XSS registrado no README) e só `lib/session.ts` mexe nele: toda troca de token limpa o cache do React Query e avisa o React, inclusive entre abas. O redirecionamento é da `ProtectedRoute` e da `PublicRoute`, nunca do interceptor.
+- **Erros de formulário (decisão):** erro 4xx aparece no formulário, com `showFormErrors` de `lib/formErrors.ts` (no campo citado em `details` ou num alerta acima do botão). Rede e 5xx viram toast, no hook. Desabilitar o botão não basta contra envio duplo, porque a validação é assíncrona: o hook ignora o envio se já houver um em andamento (`isMutating`).
 - **Cada componente controla o painel que ele mesmo abre.** Criar e editar usam o mesmo componente (`<TransactionPanel transaction={...} />`).
 - Use `interface`/`type` para modelar o domínio, não só para calar o compilador. Generics, `as const` e utility types (`Pick`, `Omit`, `Partial`) quando fizerem sentido. Prefira objeto `as const` a `enum` (mesmo padrão do backend).
 - Query keys centralizadas em `lib/queryKeys.ts`; invalide as queries afetadas após cada mutation (por exemplo, criar transação invalida transações e dashboard).
