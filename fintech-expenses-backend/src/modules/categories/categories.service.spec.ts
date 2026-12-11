@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { Paginated } from '../../common/pagination/paginated.js';
 import { Prisma, type Category } from '../../generated/prisma/client.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { CategoriesService } from './categories.service.js';
@@ -31,6 +32,7 @@ describe('CategoriesService', () => {
     create: vi.fn(),
     findMany: vi.fn(),
     findFirst: vi.fn(),
+    count: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
   };
@@ -71,15 +73,46 @@ describe('CategoriesService', () => {
   });
 
   describe('findAll', () => {
-    it('lists only the categories of the user, ordered by name', async () => {
+    it('pages only the categories of the user, ordered by name', async () => {
       category.findMany.mockResolvedValue([makeCategory()]);
+      category.count.mockResolvedValue(11);
 
-      await service.findAll(USER_ID);
+      const result = await service.findAll(USER_ID, { page: 2, limit: 10 });
 
       expect(category.findMany).toHaveBeenCalledWith({
         where: { userId: USER_ID },
-        orderBy: { name: 'asc' },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: 10,
+        take: 10,
       });
+      expect(result).toBeInstanceOf(Paginated);
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0]).not.toHaveProperty('userId');
+      expect(result.meta).toEqual({
+        page: 2,
+        limit: 10,
+        total: 11,
+        totalPages: 2,
+      });
+    });
+
+    it('searches by name within the categories of the user', async () => {
+      category.findMany.mockResolvedValue([]);
+      category.count.mockResolvedValue(0);
+
+      const result = await service.findAll(USER_ID, {
+        page: 1,
+        limit: 10,
+        search: 'merc',
+      });
+
+      const where = {
+        userId: USER_ID,
+        name: { contains: 'merc', mode: 'insensitive' },
+      };
+      expect(category.findMany.mock.calls[0]![0].where).toEqual(where);
+      expect(category.count).toHaveBeenCalledWith({ where });
+      expect(result.meta).toMatchObject({ total: 0, totalPages: 0 });
     });
   });
 

@@ -1,54 +1,40 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
-  IsInt,
   IsOptional,
   IsUUID,
-  Max,
-  Min,
   Validate,
 } from 'class-validator';
+import { ListQueryDto } from '../../../common/pagination/list-query.dto.js';
 import {
   EndDateNotBeforeStartDate,
   IsDateOnly,
 } from '../../../common/validation/date-only.js';
 import { TransactionType } from '../../../generated/prisma/enums.js';
 
-export class ListTransactionsQueryDto {
-  @ApiPropertyOptional({
-    type: 'integer',
-    default: 1,
-    minimum: 1,
-    maximum: 100000,
-  })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100000)
-  page = 1;
-
-  @ApiPropertyOptional({
-    type: 'integer',
-    default: 10,
-    minimum: 1,
-    maximum: 100,
-  })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit = 10;
-
+export class ListTransactionsQueryDto extends ListQueryDto {
   @ApiPropertyOptional({ enum: TransactionType, enumName: 'TransactionType' })
   @IsOptional()
   @IsEnum(TransactionType)
   type?: TransactionType;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? [value] : value,
+  )
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    maxItems: 50,
+    description: 'Repetir o parâmetro: ?categoryIds=a&categoryIds=b.',
+  })
   @IsOptional()
-  @IsUUID()
-  categoryId?: string;
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  categoryIds?: string[];
 
   @ApiPropertyOptional({
     format: 'date',

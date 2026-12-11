@@ -3,7 +3,13 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { TransactionType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { DashboardQueryDto } from './dto/dashboard-query.dto.js';
-import type { DashboardResponseDto } from './dto/dashboard-response.dto.js';
+import type {
+  DashboardResponseDto,
+  TopExpenseCategoryDto,
+} from './dto/dashboard-response.dto.js';
+import type { ExpensesByCategoryResponseDto } from './dto/expenses-by-category-response.dto.js';
+import { MonthlyQueryDto } from './dto/monthly-query.dto.js';
+import type { MonthlySummaryDto } from './dto/monthly-summary.dto.js';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 const TOP_CATEGORIES = 3;
@@ -11,6 +17,12 @@ const TOP_CATEGORIES = 3;
 interface Period {
   startDate: string;
   endDate: string;
+}
+
+interface MonthRow {
+  month: string;
+  income: Prisma.Decimal;
+  expense: Prisma.Decimal;
 }
 
 interface TypeTotal {
@@ -34,6 +46,21 @@ function currentMonth(now: Date): Period {
   };
 }
 
+function resolvePeriod({ startDate, endDate }: DashboardQueryDto): Period {
+  return startDate && endDate
+    ? { startDate, endDate }
+    : currentMonth(new Date());
+}
+
+function firstMonth(lastMonth: string, months: number): string {
+  const [year, month] = lastMonth.split('-').map(Number);
+  return new Date(Date.UTC(year, month - months, 1)).toISOString().slice(0, 10);
+}
+
+function dateRange({ startDate, endDate }: Period) {
+  return { gte: new Date(startDate), lte: new Date(endDate) };
+}
+
 function sumOf(rows: TypeTotal[], type: TransactionType): Prisma.Decimal {
   return (
     rows.find((row) => row.type === type)?._sum.amount ?? new Prisma.Decimal(0)
@@ -48,16 +75,9 @@ export class DashboardService {
     userId: string,
     query: DashboardQueryDto,
   ): Promise<DashboardResponseDto> {
-    const period: Period =
-      query.startDate && query.endDate
-        ? { startDate: query.startDate, endDate: query.endDate }
-        : currentMonth(new Date());
-    const date = {
-      gte: new Date(period.startDate),
-      lte: new Date(period.endDate),
-    };
+    const period = resolvePeriod(query);
 
-    const [allTime, inPeriod, topRows] = await Promise.all([
+    const [allTime, inPeriod, topExpenseCategories] = await Promise.all([
       this.prisma.transaction.groupBy({
         by: ['type'],
         where: { userId },
@@ -65,23 +85,11 @@ export class DashboardService {
       }),
       this.prisma.transaction.groupBy({
         by: ['type'],
-        where: { userId, date },
+        where: { userId, date: dateRange(period) },
         _sum: { amount: true },
       }),
-      this.prisma.transaction.groupBy({
-        by: ['categoryId'],
-        where: { userId, type: TransactionType.EXPENSE, date },
-        _sum: { amount: true },
-        orderBy: [{ _sum: { amount: 'desc' } }, { categoryId: 'asc' }],
-        take: TOP_CATEGORIES,
-      }),
+      this.expensesByCategory(userId, period, TOP_CATEGORIES),
     ]);
-
-    const categories = await this.prisma.category.findMany({
-      where: { id: { in: topRows.map((row) => row.categoryId) }, userId },
-      select: { id: true, name: true },
-    });
-    const names = new Map(categories.map((c) => [c.id, c.name]));
 
     const balance = sumOf(allTime, TransactionType.INCOME).minus(
       sumOf(allTime, TransactionType.EXPENSE),
@@ -92,17 +100,77 @@ export class DashboardService {
       balance: balance.toFixed(2),
       income: sumOf(inPeriod, TransactionType.INCOME).toFixed(2),
       expense: sumOf(inPeriod, TransactionType.EXPENSE).toFixed(2),
-      topExpenseCategories: topRows.flatMap((row) => {
-        const name = names.get(row.categoryId);
-        if (name === undefined) return [];
-        return [
-          {
-            categoryId: row.categoryId,
-            name,
-            total: (row._sum.amount ?? new Prisma.Decimal(0)).toFixed(2),
-          },
-        ];
-      }),
+      topExpenseCategories,
     };
+  }
+
+  async getExpensesByCategory(
+    userId: string,
+    query: DashboardQueryDto,
+  ): Promise<ExpensesByCategoryResponseDto> {
+    const period = resolvePeriod(query);
+    return {
+      period,
+      categories: await this.expensesByCategory(userId, period),
+    };
+  }
+
+  async getMonthly(
+    userId: string,
+    { months }: MonthlyQueryDto,
+  ): Promise<MonthlySummaryDto[]> {
+    const last = currentMonth(new Date()).startDate;
+    const first = firstMonth(last, months);
+
+    // The user filter stays in the JOIN: in a WHERE it would drop the empty months
+    const rows = await this.prisma.$queryRaw<MonthRow[]>`
+      SELECT to_char(m.month, 'YYYY-MM') AS month,
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'INCOME'), 0) AS income,
+             COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'EXPENSE'), 0) AS expense
+      FROM generate_series(${first}::timestamp, ${last}::timestamp, interval '1 month') AS m(month)
+      LEFT JOIN transactions t
+        ON t.user_id = ${userId}::uuid
+       AND t.date >= m.month
+       AND t.date < m.month + interval '1 month'
+      GROUP BY m.month
+      ORDER BY m.month`;
+
+    return rows.map(({ month, income, expense }) => ({
+      month,
+      income: income.toFixed(2),
+      expense: expense.toFixed(2),
+      isCurrent: last.startsWith(month),
+    }));
+  }
+
+  private async expensesByCategory(
+    userId: string,
+    period: Period,
+    take?: number,
+  ): Promise<TopExpenseCategoryDto[]> {
+    const rows = await this.prisma.transaction.groupBy({
+      by: ['categoryId'],
+      where: { userId, type: TransactionType.EXPENSE, date: dateRange(period) },
+      _sum: { amount: true },
+      orderBy: [{ _sum: { amount: 'desc' } }, { categoryId: 'asc' }],
+      take,
+    });
+    const categories = await this.prisma.category.findMany({
+      where: { id: { in: rows.map((row) => row.categoryId) }, userId },
+      select: { id: true, name: true },
+    });
+    const names = new Map(categories.map((c) => [c.id, c.name]));
+
+    return rows.flatMap((row) => {
+      const name = names.get(row.categoryId);
+      if (name === undefined) return [];
+      return [
+        {
+          categoryId: row.categoryId,
+          name,
+          total: (row._sum.amount ?? new Prisma.Decimal(0)).toFixed(2),
+        },
+      ];
+    });
   }
 }

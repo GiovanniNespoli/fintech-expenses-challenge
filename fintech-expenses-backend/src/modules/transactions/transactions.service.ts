@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { translatePrismaError } from '../../common/errors/prisma-error.js';
 import { Paginated } from '../../common/pagination/paginated.js';
+import { containsText } from '../../common/pagination/search-filter.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
@@ -78,10 +79,12 @@ export class TransactionsService {
     userId: string,
     query: ListTransactionsQueryDto,
   ): Promise<Paginated<TransactionResponseDto>> {
-    const { page, limit, type, categoryId, startDate, endDate } = query;
+    const { page, limit, search, type, categoryIds, startDate, endDate } =
+      query;
     const where: Prisma.TransactionWhereInput = { userId };
     if (type) where.type = type;
-    if (categoryId) where.categoryId = categoryId;
+    if (categoryIds) where.categoryId = { in: categoryIds };
+    if (search) where.description = containsText(search);
     if (startDate || endDate) {
       const date: Prisma.DateTimeFilter = {};
       if (startDate) date.gte = new Date(startDate);

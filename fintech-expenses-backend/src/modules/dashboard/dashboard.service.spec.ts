@@ -29,9 +29,11 @@ function byType(income: string | null, expense: string | null) {
 describe('DashboardService', () => {
   const transaction = { groupBy: vi.fn() };
   const category = { findMany: vi.fn() };
+  const queryRaw = vi.fn();
   const service = new DashboardService({
     transaction,
     category,
+    $queryRaw: queryRaw,
   } as unknown as PrismaService);
 
   function mockAggregates(options: {
@@ -250,5 +252,149 @@ describe('DashboardService', () => {
         { categoryId: FOOD, name: 'Mercado', total: '420.90' },
       ]);
     });
+  });
+
+  describe('getExpensesByCategory', () => {
+    it('asks for every expense category of the user, ordered with a tie break', async () => {
+      mockAggregates({ allTime: [], inPeriod: [] });
+
+      const result = await service.getExpensesByCategory(USER_ID, {
+        startDate: '2026-10-01',
+        endDate: '2026-10-15',
+      });
+
+      const [args] = calls('categoryId');
+      expect(args.where).toEqual({
+        userId: USER_ID,
+        type: TransactionType.EXPENSE,
+        date: {
+          gte: new Date('2026-10-01T00:00:00.000Z'),
+          lte: new Date('2026-10-15T00:00:00.000Z'),
+        },
+      });
+      expect(args.orderBy).toEqual([
+        { _sum: { amount: 'desc' } },
+        { categoryId: 'asc' },
+      ]);
+      expect(args.take).toBeUndefined();
+      expect(result).toEqual({
+        period: { startDate: '2026-10-01', endDate: '2026-10-15' },
+        categories: [],
+      });
+    });
+
+    it('keeps the order of the database and drops a category that is not of the user', async () => {
+      mockAggregates({
+        allTime: [],
+        inPeriod: [],
+        top: [
+          { categoryId: RENT, _sum: { amount: dec('1500') } },
+          { categoryId: FOOD, _sum: { amount: dec('99.9') } },
+          { categoryId: LEISURE, _sum: { amount: dec('99.9') } },
+        ],
+      });
+      category.findMany.mockResolvedValue([
+        { id: LEISURE, name: 'Lazer' },
+        { id: FOOD, name: 'Mercado' },
+      ]);
+
+      const result = await service.getExpensesByCategory(USER_ID, {});
+
+      expect(category.findMany.mock.calls[0]![0].where).toEqual({
+        id: { in: [RENT, FOOD, LEISURE] },
+        userId: USER_ID,
+      });
+      expect(result.categories).toEqual([
+        { categoryId: FOOD, name: 'Mercado', total: '99.90' },
+        { categoryId: LEISURE, name: 'Lazer', total: '99.90' },
+      ]);
+    });
+
+    it('uses the current month in São Paulo when no dates are sent', async () => {
+      vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
+      mockAggregates({ allTime: [], inPeriod: [] });
+
+      const result = await service.getExpensesByCategory(USER_ID, {});
+
+      expect(result.period).toEqual({
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+      });
+    });
+  });
+
+  // The empty months are filled by generate_series, in the database
+  describe('getMonthly', () => {
+    function row(month: string, income: string, expense: string) {
+      return { month, income: dec(income), expense: dec(expense) };
+    }
+
+    it('returns every month with 2 decimals and marks only the current one', async () => {
+      vi.setSystemTime(new Date('2026-12-15T15:00:00Z'));
+      queryRaw.mockResolvedValue([
+        row('2026-10', '0', '0'),
+        row('2026-11', '5200', '3554.7'),
+        row('2026-12', '6050.5', '0'),
+      ]);
+
+      expect(await service.getMonthly(USER_ID, { months: 3 })).toEqual([
+        {
+          month: '2026-10',
+          income: '0.00',
+          expense: '0.00',
+          isCurrent: false,
+        },
+        {
+          month: '2026-11',
+          income: '5200.00',
+          expense: '3554.70',
+          isCurrent: false,
+        },
+        {
+          month: '2026-12',
+          income: '6050.50',
+          expense: '0.00',
+          isCurrent: true,
+        },
+      ]);
+    });
+
+    it.each([
+      {
+        name: 'the last 6 months',
+        now: '2026-12-15T15:00:00Z',
+        months: 6,
+        window: ['2026-07-01', '2026-12-01'],
+      },
+      {
+        name: 'only the current month',
+        now: '2026-12-15T15:00:00Z',
+        months: 1,
+        window: ['2026-12-01', '2026-12-01'],
+      },
+      {
+        name: 'months of the previous year',
+        now: '2027-01-15T15:00:00Z',
+        months: 3,
+        window: ['2026-11-01', '2027-01-01'],
+      },
+      {
+        name: 'the previous month while São Paulo is still in it',
+        now: '2027-01-01T01:00:00Z',
+        months: 3,
+        window: ['2026-10-01', '2026-12-01'],
+      },
+    ])(
+      'asks for $name, always of the user',
+      async ({ now, months, window }) => {
+        vi.setSystemTime(new Date(now));
+        queryRaw.mockResolvedValue([]);
+
+        await service.getMonthly(USER_ID, { months });
+
+        const [, ...params] = queryRaw.mock.calls[0]!;
+        expect(params).toEqual([...window, USER_ID]);
+      },
+    );
   });
 });

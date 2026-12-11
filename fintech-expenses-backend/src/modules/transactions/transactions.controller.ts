@@ -53,7 +53,7 @@ export class TransactionsController {
   @ApiOperation({
     summary: 'Lista as transações com paginação e filtros',
     description:
-      'Mais recentes primeiro. Período inclusivo e filtros opcionais por tipo e categoria.',
+      'Mais recentes primeiro. Período inclusivo e filtros opcionais por tipo, categorias e trecho da descrição, combinados com AND.',
   })
   @ApiPaginatedResponse(TransactionResponseDto)
   @ApiErrorResponses(400)

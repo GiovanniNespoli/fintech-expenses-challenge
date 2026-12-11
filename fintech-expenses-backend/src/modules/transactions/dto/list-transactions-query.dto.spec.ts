@@ -5,6 +5,7 @@ import { ListTransactionsQueryDto } from './list-transactions-query.dto.js';
 
 const OPTIONS = { whitelist: true, forbidNonWhitelisted: true };
 const CATEGORY_ID = '7a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+const OTHER_CATEGORY_ID = '8b2f3c4d-5e6f-4a71-9b8c-0d1e2f3a4b5c';
 
 async function errorsOf(plain: object): Promise<string[]> {
   const dto = plainToInstance(ListTransactionsQueryDto, plain);
@@ -48,16 +49,16 @@ describe('ListTransactionsQueryDto', () => {
     expect(
       await errorsOf({
         type: 'INCOME',
-        categoryId: CATEGORY_ID,
+        categoryIds: [CATEGORY_ID, OTHER_CATEGORY_ID],
+        search: 'mercado',
         startDate: '2026-12-01',
         endDate: '2026-12-31',
       }),
     ).toEqual([]);
   });
 
-  it('rejects an invalid type, category id and date', async () => {
+  it('rejects an invalid type and date', async () => {
     expect(await errorsOf({ type: 'income' })).toEqual(['type']);
-    expect(await errorsOf({ categoryId: 'abc' })).toEqual(['categoryId']);
     expect(await errorsOf({ startDate: '2026-02-30' })).toEqual(['startDate']);
   });
 
@@ -74,5 +75,54 @@ describe('ListTransactionsQueryDto', () => {
 
   it('rejects a filter sent empty, like ?type=', async () => {
     expect(await errorsOf({ type: '' })).toEqual(['type']);
+    expect(await errorsOf({ categoryIds: '' })).toEqual(['categoryIds']);
+  });
+
+  describe('categoryIds', () => {
+    it('turns a single value into an array', async () => {
+      const dto = plainToInstance(ListTransactionsQueryDto, {
+        categoryIds: CATEGORY_ID,
+      });
+
+      expect(dto.categoryIds).toEqual([CATEGORY_ID]);
+      expect(await validate(dto, OPTIONS)).toEqual([]);
+    });
+
+    it('rejects the list when one of the ids is invalid', async () => {
+      expect(await errorsOf({ categoryIds: [CATEGORY_ID, 'abc'] })).toEqual([
+        'categoryIds',
+      ]);
+    });
+
+    it('accepts up to 50 ids', async () => {
+      const ids = (length: number) => Array<string>(length).fill(CATEGORY_ID);
+
+      expect(await errorsOf({ categoryIds: ids(50) })).toEqual([]);
+      expect(await errorsOf({ categoryIds: ids(51) })).toEqual(['categoryIds']);
+    });
+
+    it('no longer accepts the old categoryId', async () => {
+      expect(await errorsOf({ categoryId: CATEGORY_ID })).toEqual([
+        'categoryId',
+      ]);
+    });
+  });
+
+  describe('search', () => {
+    it('trims the text before measuring it', async () => {
+      const dto = plainToInstance(ListTransactionsQueryDto, {
+        search: `  ${'a'.repeat(100)}  `,
+      });
+
+      expect(dto.search).toBe('a'.repeat(100));
+      expect(await validate(dto, OPTIONS)).toEqual([]);
+    });
+
+    it.each(['', '   ', 'a'.repeat(101), ['a', 'b']])(
+      'rejects the search %j',
+      async (search) => {
+        expect(await errorsOf({ search })).toEqual(['search']);
+      },
+    );
   });
 });
