@@ -44,6 +44,9 @@
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
 
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-wipe: cubic-bezier(0.65, 0, 0.35, 1);
+
   --shadow-popover: 0 4px 8px 0 #131e5314, 0 1px 2px 0 #131e530f;
   --shadow-modal: 0 16px 32px -8px #131e532e, 0 2px 4px 0 #131e530f;
 }
@@ -95,6 +98,71 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: var(--wipe-hidden);
+  }
+  to {
+    clip-path: inset(-4rem);
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: var(--wipe-hidden);
+  }
+}
+
+@keyframes wipe-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wipe-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility wipe {
+  --wipe-hidden: inset(0 0 100% 0);
+
+  &[data-side='right'][data-slot='sheet-content'] {
+    --wipe-hidden: inset(0 0 0 100%);
+  }
+  &[data-side='left'][data-slot='sheet-content'] {
+    --wipe-hidden: inset(0 100% 0 0);
+  }
+  &[data-side='bottom'][data-slot='sheet-content'],
+  &[data-side='top']:not([data-slot='sheet-content']) {
+    --wipe-hidden: inset(100% 0 0 0);
+  }
+  &[data-state='open'] {
+    animation: wipe-in var(--wipe-in-duration, 500ms) var(--ease-wipe);
+  }
+  &[data-state='closed'] {
+    animation: wipe-out var(--wipe-out-duration, 350ms) var(--ease-wipe)
+      forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'] {
+      animation: wipe-fade-in 150ms ease-out;
+    }
+    &[data-state='closed'] {
+      animation: wipe-fade-out 150ms ease-out forwards;
+    }
+  }
+}
+
+@utility wipe-fast {
+  --wipe-in-duration: 280ms;
+  --wipe-out-duration: 180ms;
 }
 
 @utility focus-ring {
