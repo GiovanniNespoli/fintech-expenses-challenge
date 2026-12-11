@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: fintech
+      POSTGRES_PASSWORD: fintech
+      POSTGRES_DB: fintech_expenses
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fintech -d fintech_expenses"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./fintech-expenses-backend
+    image: fintech-expenses-backend:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fintech:fintech@postgres:5432/fintech_expenses?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-before-deploying-0123456789}
+      JWT_EXPIRES_IN: 1d
+      PORT: 3000
+    ports:
+      - "${API_PORT:-3000}:3000"
+    restart: unless-stopped
+
+  tests:
+    build: ./fintech-expenses-backend
+    image: fintech-expenses-backend:local
+    profiles: ["test"]
+    environment:
+      NODE_ENV: test
+    command: ["pnpm", "test"]
+
+volumes:
+  postgres-data:
