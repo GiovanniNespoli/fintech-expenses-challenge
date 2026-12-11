@@ -7,6 +7,7 @@ import { TransactionsService } from './transactions.service.js';
 const NOW = new Date('2026-12-10T12:00:00.000Z');
 const USER_ID = '5f0c3d1e-8a3b-4c55-9d52-7d1f3f0a1111';
 const CATEGORY_ID = '7a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+const OTHER_CATEGORY_ID = '8b2f3c4d-5e6f-4a71-9b8c-0d1e2f3a4b5c';
 const TRANSACTION_ID = '9b2c3d4e-5f60-4a71-8b82-0c1d2e3f4a5b';
 
 function makeTransaction(overrides: Record<string, unknown> = {}) {
@@ -128,27 +129,31 @@ describe('TransactionsService', () => {
       expect(result.data).toHaveLength(1);
     });
 
-    it('adds type, category and an inclusive period to the where', async () => {
+    it('combines search, type, categories and an inclusive period in the where', async () => {
       transaction.findMany.mockResolvedValue([]);
       transaction.count.mockResolvedValue(0);
 
       await service.findAll(USER_ID, {
         ...QUERY,
+        search: 'merc',
         type: TransactionType.INCOME,
-        categoryId: CATEGORY_ID,
+        categoryIds: [CATEGORY_ID, OTHER_CATEGORY_ID],
         startDate: '2026-12-01',
         endDate: '2026-12-31',
       });
 
-      expect(transaction.findMany.mock.calls[0]![0].where).toEqual({
+      const where = {
         userId: USER_ID,
+        description: { contains: 'merc', mode: 'insensitive' },
         type: TransactionType.INCOME,
-        categoryId: CATEGORY_ID,
+        categoryId: { in: [CATEGORY_ID, OTHER_CATEGORY_ID] },
         date: {
           gte: new Date('2026-12-01T00:00:00.000Z'),
           lte: new Date('2026-12-31T00:00:00.000Z'),
         },
-      });
+      };
+      expect(transaction.findMany.mock.calls[0]![0].where).toEqual(where);
+      expect(transaction.count).toHaveBeenCalledWith({ where });
     });
 
     it('accepts an open period with only one of the dates', async () => {
