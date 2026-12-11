@@ -68,7 +68,9 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 - Importe com o alias `@/` (`src/`). Sem `index.ts` só para reexportar. Componentes em `PascalCase`, o resto em `camelCase`; os arquivos de `ui/` mantêm o nome do shadcn.
 - **`ui/` ou `shared/` (decisão):** `ui/` tem a peça única do shadcn, **editada direto** com o estilo do Figma. `shared/` tem o que junta peças ou acrescenta comportamento. Não crie wrapper só para trocar estilo.
   - `ui/`: `Button`, `Badge`, `Tabs`, `Table`, `DropdownMenu`, `Avatar`, `Skeleton`, `Toaster`.
-  - `shared/`: `Input`, `Select` e `DatePicker` (com rótulo e erro), `SegmentedControl`, `FormPanel`, `ConfirmDialog`, `Pagination`. As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
+  - `shared/`: `Input`, `Select` e `DatePicker` (com rótulo e erro), `SegmentedControl`, `FormPanel`, `ConfirmDialog`, `Pagination`, `CreateButton`, `StatusPage` e `RecordsView`. As telas usam estes, não a base de `ui/` (o oxlint barra `input`, `select` e `toggle-group`).
+  - **Listagens (decisão):** toda aba usa `RecordsView`, que escolhe entre `DataTable` (a partir de 640px) e `DataList` e cuida de estado vazio, paginação e confirmação de exclusão. A aba só informa colunas, textos, filtros e o painel.
+  - Botão em envio usa `isPending` do `Button` (loader e bloqueio); não monte o loader à mão.
   - Depois de um `shadcn add`, ajuste o componente ao tema e apague as classes `dark:`. Não rode com `--overwrite`: apagaria o nosso estilo.
 - Componente com **mais de ~150 linhas deve ser dividido** (critério citado no enunciado).
 - **Um hook por recurso (decisão)**, com Axios, React Query, invalidação e toast no mesmo arquivo. Não há camada com funções por endpoint (`lib/api/` é só a conexão), e componente não chama Axios direto. O hook devolve dados e funções prontas:
@@ -86,7 +88,7 @@ São duas telas principais (decisão), que cobrem tudo o que o enunciado exige:
 
 ### Design
 - Design no Figma ("editorial Swiss"): https://www.figma.com/design/j49AmSZ6eKK9n4ySWy64Ru. Tokens com nomes do shadcn (`--primary`, `--secondary`, `--income`, `--expense`/`--destructive`...) estão em `src/index.css`. Use sempre os tokens (`text-income`, `border-border-strong`), nunca a cor direta.
-- Raio de 2px em controles e 4px no que flutua; cards e tabelas sem raio. Sombra (`shadow-popover`, `shadow-modal`) só no que flutua. Utilitários próprios: `focus-ring` e `eyebrow`.
+- Raio de 2px em controles e 4px no que flutua; cards e tabelas sem raio. Sombra (`shadow-popover`, `shadow-modal`) só no que flutua. Utilitários próprios: `focus-ring` e `eyebrow` (já inclui a cor).
 - **Animação suave em todo componente (decisão).** Hover de botão: leve aumento de escala, já no `Button`. Todo modal entra e sai com wipe: classe `wipe` (painel lateral e diálogo) ou `wipe wipe-fast` (menu, select e calendário). Curvas: `ease-smooth` no hover e `ease-wipe` no wipe. Com `prefers-reduced-motion`, o wipe vira fade e a escala some.
 - Campo de data é o `DatePicker` de `shared/` (`Calendar` + `Popover` do shadcn), nunca `<input type="date">` (decisão). Recebe e devolve `YYYY-MM-DD` e mostra `dd/mm/aaaa`.
 - Fontes: **Instrument Serif** (Google Fonts) nos títulos e **Satoshi** (CSS do Fontshare) no texto. Carregue por CSS; não commite arquivos de fonte.
