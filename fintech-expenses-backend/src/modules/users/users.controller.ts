@@ -5,40 +5,33 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseUUIDPipe,
   Patch,
-  Post,
 } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import type { UserResponseDto } from './dto/user-response.dto.js';
 import { UsersService } from './users.service.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  @Get('me')
+  findMe(@CurrentUser() user: UserResponseDto): UserResponseDto {
+    return user;
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.findById(id);
+  @Patch('me')
+  updateMe(
+    @CurrentUser() user: UserResponseDto,
+    @Body() dto: UpdateUserDto,
+  ): Promise<UserResponseDto> {
+    return this.usersService.update(user.id, dto);
   }
 
-  @Patch(':id')
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() updateUserDto: UpdateUserDto,
-  ) {
-    return this.usersService.update(id, updateUserDto);
-  }
-
-  @Delete(':id')
+  @Delete('me')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.remove(id);
+  removeMe(@CurrentUser() user: UserResponseDto): Promise<void> {
+    return this.usersService.remove(user.id);
   }
 }
