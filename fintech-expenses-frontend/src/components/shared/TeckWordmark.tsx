@@ -1,11 +1,14 @@
 import { cn } from 'cn';
+import teckLogo from '@/assets/teck-logo.svg';
 
 export function TeckWordmark({ className }: { className?: string }) {
   return (
-    <span
-      className={cn('font-heading text-[26px] leading-[1.3] italic', className)}
-    >
-      Teck Finanças
-    </span>
+    <img
+      src={teckLogo}
+      alt="Teck Soluções"
+      width={477}
+      height={134}
+      className={cn('h-9 w-auto shrink-0', className)}
+    />
   );
 }

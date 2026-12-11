@@ -1,0 +1,181 @@
+.tk-spin,
+.tk-unspin,
+.tk-depth,
+.tk-recede {
+  transform-origin: 0 0;
+  transform-box: view-box;
+}
+.tk-spin {
+  animation: tk-spin var(--tk-duration) linear infinite;
+}
+.tk-unspin {
+  animation: tk-spin var(--tk-duration) linear infinite reverse;
+}
+.tk-depth {
+  animation: tk-depth var(--tk-duration) ease-in-out infinite;
+}
+.tk-recede {
+  animation: tk-recede var(--tk-duration) ease-in infinite;
+}
+.tk-front {
+  animation: tk-front var(--tk-duration) step-end infinite;
+}
+
+@keyframes tk-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes tk-depth {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  17.7%,
+  67.7% {
+    transform: scale(0.881);
+  }
+  42.7% {
+    transform: scale(0.749);
+  }
+  92.7% {
+    transform: scale(1.014);
+  }
+}
+@keyframes tk-recede {
+  0%,
+  17.7% {
+    transform: scale(1);
+  }
+  30.6%,
+  50% {
+    transform: scale(0.15);
+  }
+  50.1%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tk-front {
+  0% {
+    opacity: 1;
+  }
+  17.72% {
+    opacity: 0;
+  }
+  67.72% {
+    opacity: 1;
+  }
+}
+@keyframes tk-pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+.tk-in-up {
+  animation: tk-in-up 650ms var(--ease-smooth) backwards;
+}
+.tk-in-spread {
+  animation: tk-in-spread 750ms var(--ease-smooth) backwards;
+}
+.tk-in-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tk-in-seal 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.tk-wave {
+  animation: tk-wave var(--tk-duration) ease-in-out infinite;
+}
+.tk-glint {
+  animation: tk-glint var(--tk-duration) ease-out infinite;
+}
+
+@keyframes tk-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes tk-in-spread {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tk-dx, 0));
+  }
+}
+@keyframes tk-in-seal {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes tk-wave {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes tk-glint {
+  0%,
+  18%,
+  100% {
+    fill: var(--primary);
+  }
+  4% {
+    fill: var(--secondary);
+  }
+}
+
+.tk-message {
+  animation: tk-message var(--tk-duration) ease-in-out both;
+}
+@keyframes tk-message {
+  0% {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+  18%,
+  82% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-spin,
+  .tk-unspin,
+  .tk-depth,
+  .tk-recede,
+  .tk-in-up,
+  .tk-in-spread,
+  .tk-in-seal,
+  .tk-wave,
+  .tk-glint {
+    animation: none;
+  }
+  .tk-front {
+    animation: tk-pulse 1s ease-in-out infinite alternate;
+  }
+  .tk-message {
+    translate: none;
+    animation-name: tk-message-fade;
+  }
+}
+@keyframes tk-message-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  82% {
+    opacity: 1;
+  }
+}
